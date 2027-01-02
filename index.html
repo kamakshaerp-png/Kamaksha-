@@ -580,6 +580,9 @@
         <button type="button" id="openSecurityLockBtn" title="App Lock (PIN / Face / Biometric)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold shadow-sm transition-colors">
           <span>🔒</span><span class="hidden sm:inline">Lock</span>
         </button>
+        <button type="button" id="openFirebaseSetupBtn" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold px-2.5 py-2 rounded-xl transition-colors" title="Firebase Real-time Live Sync सेटअप">
+          <span>🔥</span><span id="fbHeaderBtnLabel">Firebase</span>
+        </button>
         <button type="button" id="openDriveShortcutsBtn" class="hidden inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-[11px] font-bold px-2.5 py-2 rounded-xl transition-colors" title="Google Drive बॅकअप फाईल व फोटो फोल्डर थेट उघडा">
           <span>📁</span><span>Drive &amp; Photos</span>
         </button>
@@ -757,6 +760,9 @@
     <div id="moduleTabsBar" class="flex flex-nowrap sm:flex-wrap items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto no-scrollbar">
       <button id="tabGrowerBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-[#1b7a3d] text-white shadow-sm transition-colors">
         Grower-wise Data
+      </button>
+      <button id="tabGerminationBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 transition-colors shrink-0">
+        <span>🧪 Germination</span>
       </button>
       <button id="tabFirstVisitBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors whitespace-nowrap">
         ⭐ First Visit
@@ -9691,7 +9697,7 @@ function dailyRefreshAllCompanyExcel() {
         STORAGE_KEY, OFFICE_KEY, NURSERY_KEY, DISPATCH_KEY,
         ITEM_STOCK_KEY, ITEM_DISPATCH_KEY, COLLECTION_KEY,
         VAR_RATE_KEY, SEED_DISP_KEY, ADV_KEY, TV_KEY,
-        SDL_KEY, EXP_KEY, PAY_KEY, VISITS_KEY, ATTEND_KEY, ROUTE_LOG_KEY, CHAT_KEY, STAFF_ACCESS_KEY, "kamaksha_other_work_v1", "kamaksha_deleted_ids_v1", "kamaksha_completed_records_v1"
+        SDL_KEY, EXP_KEY, PAY_KEY, VISITS_KEY, ATTEND_KEY, ROUTE_LOG_KEY, CHAT_KEY, STAFF_ACCESS_KEY, "kamaksha_other_work_v1", "kamaksha_deleted_ids_v1", "kamaksha_completed_records_v1", "kamaksha_germination_v1"
       ];
       const store = {};
       companiesList.forEach(co => {
@@ -10155,14 +10161,14 @@ function dailyRefreshAllCompanyExcel() {
       }
       const vid = document.getElementById("visitCamVideo");
       if (!vid.videoWidth) return;
-      const maxW = 540;
+      const maxW = 1280;
       const scale = vid.videoWidth > maxW ? (maxW / vid.videoWidth) : 1;
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(vid.videoWidth * scale);
       canvas.height = Math.round(vid.videoHeight * scale);
       canvas.getContext("2d").drawImage(vid, 0, 0, canvas.width, canvas.height);
       if (typeof window.drawVisitPhotoWatermark === "function") window.drawVisitPhotoWatermark(canvas);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
       currentVisitPhotos.push(dataUrl);
       currentVisitPhotoData = currentVisitPhotos[0] || "";
       renderVisitPhotoGrid();
@@ -10192,14 +10198,14 @@ function dailyRefreshAllCompanyExcel() {
           reader.onload = (re) => {
             const img = new Image();
             img.onload = () => {
-              const maxW = 540;
+              const maxW = 1280;
               const scale = img.width > maxW ? (maxW / img.width) : 1;
               const c = document.createElement("canvas");
               c.width = Math.round(img.width * scale);
               c.height = Math.round(img.height * scale);
               c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
               if (currentVisitPhotos.length < MAX_VISIT_PHOTOS) {
-                currentVisitPhotos.push(c.toDataURL("image/jpeg", 0.52));
+                currentVisitPhotos.push(c.toDataURL("image/jpeg", 0.82));
                 currentVisitPhotoData = currentVisitPhotos[0] || "";
                 renderVisitPhotoGrid();
                 if (typeof showAppToast === "function") {
@@ -10505,13 +10511,13 @@ function dailyRefreshAllCompanyExcel() {
     document.getElementById("attCaptureBtn").addEventListener("click", () => {
       const vid = document.getElementById("attCamVideo");
       if (!vid.videoWidth) return;
-      const maxW = 480;
+      const maxW = 1280;
       const scale = vid.videoWidth > maxW ? (maxW / vid.videoWidth) : 1;
       const canvas = document.createElement("canvas");
       canvas.width = Math.round(vid.videoWidth * scale);
       canvas.height = Math.round(vid.videoHeight * scale);
       canvas.getContext("2d").drawImage(vid, 0, 0, canvas.width, canvas.height);
-      currentAttPhoto = canvas.toDataURL("image/jpeg", 0.6);
+      currentAttPhoto = canvas.toDataURL("image/jpeg", 0.85);
       const pv = document.getElementById("attPhotoPreview");
       pv.src = currentAttPhoto;
       pv.classList.remove("hidden");
@@ -11705,7 +11711,7 @@ function dailyRefreshAllCompanyExcel() {
       canvas.width = Math.round(video.videoWidth * scale);
       canvas.height = Math.round(video.videoHeight * scale);
       canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-      chatPendingPhoto = canvas.toDataURL("image/jpeg", 0.72);
+      chatPendingPhoto = canvas.toDataURL("image/jpeg", 0.86);
       document.getElementById("chatPendingPhotoImg").src = chatPendingPhoto;
       document.getElementById("chatPendingPhotoBar").classList.remove("hidden");
       stopChatCamera();
@@ -14987,14 +14993,14 @@ function dailyRefreshAllCompanyExcel() {
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 640;
+            const maxW = 1280;
             const scale = img.width > maxW ? (maxW / img.width) : 1;
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             window.drawVisitPhotoWatermark(canvas, customLines);
-            cb(canvas.toDataURL("image/jpeg", 0.65));
+            cb(canvas.toDataURL("image/jpeg", 0.85));
           };
           img.src = reader.result;
         };
@@ -15821,7 +15827,7 @@ function dailyRefreshAllCompanyExcel() {
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 640;
+            const maxW = 1280;
             const scale = img.width > maxW ? (maxW / img.width) : 1;
             const c = document.createElement("canvas");
             c.width = Math.round(img.width * scale);
@@ -15840,7 +15846,7 @@ function dailyRefreshAllCompanyExcel() {
               ctx.fillStyle = "#ffffff";
               ctx.font = `${Math.max(12, Math.round(c.width * 0.022))}px sans-serif`;
               ctx.fillText(gpsTxt, 12, c.height - barH + Math.round(barH * 0.80));
-              daPhotoData = c.toDataURL("image/jpeg", 0.58);
+              daPhotoData = c.toDataURL("image/jpeg", 0.84);
               if (prev) { prev.src = daPhotoData; prev.classList.remove("hidden"); }
               if (st) st.textContent = "✅ फोटो तयार (वॉटरमार्कसह)";
             };
@@ -16106,7 +16112,7 @@ function dailyRefreshAllCompanyExcel() {
           reader.onload = () => {
             const img = new Image();
             img.onload = () => {
-              const maxW = 640;
+              const maxW = 1280;
               const scale = img.width > maxW ? (maxW / img.width) : 1;
               const c = document.createElement("canvas");
               c.width = Math.round(img.width * scale);
@@ -16125,7 +16131,7 @@ function dailyRefreshAllCompanyExcel() {
                 ctx.font = `${Math.max(12, Math.round(c.width * 0.023))}px sans-serif`;
                 const gTxt = (lat && lng) ? `GPS: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}` : "Kamaksha Agro Services";
                 ctx.fillText(gTxt, 10, c.height - barH + Math.round(barH * 0.80));
-                window._rtEndPhotoData = c.toDataURL("image/jpeg", 0.58);
+                window._rtEndPhotoData = c.toDataURL("image/jpeg", 0.84);
                 if (endPrev) { endPrev.src = window._rtEndPhotoData; endPrev.classList.remove("hidden"); }
                 if (endSt) {
                   endSt.textContent = (lat && lng) ? `✅ End Photo तयार (GPS: ${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})` : "✅ End Photo तयार";
@@ -16229,7 +16235,7 @@ function dailyRefreshAllCompanyExcel() {
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 640;
+            const maxW = 1280;
             const scale = img.width > maxW ? (maxW / img.width) : 1;
             const c = document.createElement("canvas");
             c.width = Math.round(img.width * scale);
@@ -16247,7 +16253,7 @@ function dailyRefreshAllCompanyExcel() {
               ctx.font = `${Math.max(11, Math.round(c.width * 0.022))}px sans-serif`;
               const gTxt = (lat && lng) ? `GPS: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}` : "Kamaksha Agro Services";
               ctx.fillText(`${new Date().toLocaleString()} | ${gTxt}`, 10, c.height - barH + Math.round(barH * 0.80));
-              const out = c.toDataURL("image/jpeg", 0.58);
+              const out = c.toDataURL("image/jpeg", 0.84);
               onDone(out);
               if (prev) { prev.src = out; prev.classList.remove("hidden"); }
               if (st) { st.textContent = "✅ फोटो तयार (Watermarkसह)"; st.className = "text-[11px] font-bold text-emerald-700 truncate"; }
@@ -17151,5 +17157,646 @@ function dailyRefreshAllCompanyExcel() {
       };
     })();
   </script>
+
+  <!-- v61: 🧪 GERMINATION MODULE SECTION (Nursery & Pepper) -->
+  <section id="sectionGermination" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pb-20 space-y-4">
+    <div class="bg-white rounded-2xl border border-teal-200 shadow-sm p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#0f524a]">🧪 Germination Testing (Nursery &amp; Pepper)</h2>
+          <p class="text-[11px] text-slate-500">Seed Rec. Date वरून 7 व्या व 14 व्या दिवसांची तारीख आपोआप मोजली जाते</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl border border-teal-200 bg-teal-50 p-0.5 text-xs font-bold">
+            <button type="button" data-germ-filter="All" class="germ-filter-btn px-3 py-1.5 rounded-lg bg-[#0f524a] text-white">All</button>
+            <button type="button" data-germ-filter="Nursery" class="germ-filter-btn px-3 py-1.5 rounded-lg text-teal-900">Nursery</button>
+            <button type="button" data-germ-filter="Pepper" class="germ-filter-btn px-3 py-1.5 rounded-lg text-teal-900">Pepper</button>
+          </div>
+          <button type="button" id="germAddNewBtn" class="px-3.5 py-2 rounded-xl bg-[#0f524a] hover:bg-teal-900 text-amber-300 text-xs font-extrabold shadow-sm">+ Add Germination</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-500 uppercase">Total Lots</div>
+          <div id="germKpiTotal" class="text-xl font-extrabold text-slate-900">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[10px] font-bold text-emerald-700 uppercase">Nursery</div>
+          <div id="germKpiNursery" class="text-xl font-extrabold text-emerald-900">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <div class="text-[10px] font-bold text-amber-700 uppercase">Pepper</div>
+          <div id="germKpiPepper" class="text-xl font-extrabold text-amber-900">0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+          <div class="text-[10px] font-bold text-sky-700 uppercase">Avg 14d Germ %</div>
+          <div id="germKpiAvg" class="text-xl font-extrabold text-sky-900">0%</div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="flex gap-2">
+        <input type="text" id="germSearchInput" placeholder="Search grower, village, variety, production code, batch..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <!-- Form Panel (Add/Edit) -->
+      <form id="germForm" class="hidden p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200 space-y-3">
+        <input type="hidden" id="germEditId" />
+        <div class="flex items-center justify-between">
+          <h3 id="germFormTitle" class="text-sm font-extrabold text-[#0f524a]">Add Germination Entry</h3>
+          <button type="button" id="germCancelFormBtn" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">Close</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Type *</label>
+            <select id="germType" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-bold">
+              <option value="Nursery">Nursery</option>
+              <option value="Pepper">Pepper</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Grower Name *</label>
+            <input type="text" id="germGrower" list="germGrowerDatalist" required placeholder="शेतकऱ्याचे नाव" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            <datalist id="germGrowerDatalist"></datalist>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Village</label>
+            <input type="text" id="germVillage" placeholder="गाव" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Variety</label>
+            <input type="text" id="germVariety" placeholder="Variety" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Variety Code</label>
+            <input type="text" id="germVarietyCode" placeholder="Variety Code" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Production Code</label>
+            <input type="text" id="germProdCode" placeholder="Production Code" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Seed Rec. Date *</label>
+            <input type="date" id="germSeedRecDate" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Moisture (%)</label>
+            <input type="number" step="0.1" id="germMoisture" placeholder="e.g. 6.5" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Qty</label>
+            <input type="text" id="germQty" placeholder="Qty" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Bags</label>
+            <input type="number" id="germBags" placeholder="Bags" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Batch</label>
+            <input type="text" id="germBatch" placeholder="Batch" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">1st Germ. (7 Days) %</label>
+            <input type="number" step="0.1" min="0" max="100" id="germFirst7" placeholder="e.g. 82" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            <div id="germDue7Hint" class="text-[10px] text-teal-800 font-semibold mt-0.5"></div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">2nd Germ. (14 Days) %</label>
+            <input type="number" step="0.1" min="0" max="100" id="germSecond14" placeholder="e.g. 92" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+            <div id="germDue14Hint" class="text-[10px] text-teal-800 font-semibold mt-0.5"></div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Status</label>
+            <select id="germStatus" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-bold">
+              <option value="Pending">Pending</option>
+              <option value="Pass">Pass</option>
+              <option value="Fail">Fail</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Remark</label>
+            <input type="text" id="germRemark" placeholder="टीप / शेरा" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0f524a] text-amber-300 font-extrabold text-xs shadow-sm">Save Germination</button>
+        </div>
+      </form>
+
+      <!-- Table -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-[11px] border-collapse min-w-[1050px]">
+          <thead>
+            <tr class="bg-[#0f524a] text-white text-left">
+              <th class="px-2 py-2.5">Type</th>
+              <th class="px-2 py-2.5">Grower</th>
+              <th class="px-2 py-2.5">Village</th>
+              <th class="px-2 py-2.5">Variety / Code</th>
+              <th class="px-2 py-2.5">Prod. Code</th>
+              <th class="px-2 py-2.5">Seed Rec. Date</th>
+              <th class="px-2 py-2.5">Moisture</th>
+              <th class="px-2 py-2.5">Qty / Bags / Batch</th>
+              <th class="px-2 py-2.5">1st (7 Days)</th>
+              <th class="px-2 py-2.5">2nd (14 Days)</th>
+              <th class="px-2 py-2.5">Status</th>
+              <th class="px-2 py-2.5 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="germTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- v61: 🔥 1-CLICK FIREBASE FIRESTORE LIVE SYNC MODAL -->
+  <div id="firebaseSetupModal" class="hidden fixed inset-0 z-[120] modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-amber-300 w-full max-w-lg overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-amber-300">🔥 Firebase Firestore Live Sync</h3>
+          <p class="text-[10px] text-teal-100">तुमचा firebaseConfig एकदाच पेस्ट करा — सर्व फोनवर instant sync सुरू होईल</p>
+        </div>
+        <button type="button" id="closeFirebaseSetupBtn" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div id="fbConnStatusBox" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 font-bold">Status: Not connected</div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Firebase Config (`const firebaseConfig = { ... };`) पेस्ट करा:</label>
+          <textarea id="fbConfigTextarea" rows="7" placeholder='const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "kamaksha-agro-service.firebaseapp.com",
+  projectId: "kamaksha-agro-service",
+  storageBucket: "...",
+  messagingSenderId: "75119154717",
+  appId: "..."
+};' class="w-full p-2.5 rounded-xl border border-slate-300 font-mono text-[11px] bg-slate-50"></textarea>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="fbSaveConnectBtn" class="flex-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold">Save &amp; Connect Live</button>
+          <button type="button" id="fbPushNowBtn" class="px-3 py-2 rounded-xl bg-[#0f524a] text-amber-300 font-bold">Push Now</button>
+          <button type="button" id="fbPullNowBtn" class="px-3 py-2 rounded-xl bg-sky-600 text-white font-bold">Pull Now</button>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-relaxed">
+          टीप: कनेक्ट झाल्यावर कोणतीही एन्ट्री केल्यास 2 सेकंदांत Firestore मध्ये सेव्ह होते आणि Admin/Manager च्या फोनवर आपोआप अपडेट होते.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== v61: GERMINATION MODULE + GOOGLE MAPS ROUTE HISTORY + 1-CLICK FIREBASE LIVE SYNC ==========
+    (function(){
+      const GERM_KEY = "kamaksha_germination_v1";
+      let germFilter = "All";
+
+      function loadGerm() {
+        try { const arr = JSON.parse(localStorage.getItem(GERM_KEY) || "[]"); return Array.isArray(arr) ? arr : []; }
+        catch(e) { return []; }
+      }
+      function saveGerm(arr) {
+        try { localStorage.setItem(GERM_KEY, JSON.stringify(arr)); } catch(e) {}
+        if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+        if (typeof window.fbPushDebounced === "function") window.fbPushDebounced();
+      }
+      function addDaysStr(dateStr, days) {
+        if (!dateStr) return "";
+        const d = new Date(dateStr + "T00:00:00");
+        if (isNaN(d.getTime())) return "";
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+      function escapeH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+      const btnGerm = document.getElementById("tabGerminationBtn");
+      const secGerm = document.getElementById("sectionGermination");
+      const germForm = document.getElementById("germForm");
+      const germBody = document.getElementById("germTableBody");
+      const germSearch = document.getElementById("germSearchInput");
+      const recDateInp = document.getElementById("germSeedRecDate");
+
+      function updateDueHints() {
+        const d7 = addDaysStr(recDateInp?.value, 7);
+        const d14 = addDaysStr(recDateInp?.value, 14);
+        const h7 = document.getElementById("germDue7Hint");
+        const h14 = document.getElementById("germDue14Hint");
+        if (h7) h7.textContent = d7 ? ("Due: " + d7) : "";
+        if (h14) h14.textContent = d14 ? ("Due: " + d14) : "";
+      }
+      recDateInp?.addEventListener("change", updateDueHints);
+
+      function populateGrowerDatalist() {
+        const dl = document.getElementById("germGrowerDatalist");
+        if (!dl) return;
+        const rows = (typeof growerRows !== "undefined" && Array.isArray(growerRows)) ? growerRows : [];
+        const names = [...new Set(rows.map(g => String(g.growerName || g.name || "").trim()).filter(Boolean))];
+        dl.innerHTML = names.map(n => `<option value="${escapeH(n)}"></option>`).join("");
+      }
+
+      document.getElementById("germGrower")?.addEventListener("change", (e) => {
+        const nm = String(e.target.value || "").trim().toLowerCase();
+        const rows = (typeof growerRows !== "undefined" && Array.isArray(growerRows)) ? growerRows : [];
+        const g = rows.find(x => String(x.growerName || x.name || "").trim().toLowerCase() === nm);
+        if (g) {
+          if (!document.getElementById("germVillage").value) document.getElementById("germVillage").value = g.village || "";
+          if (!document.getElementById("germVariety").value) document.getElementById("germVariety").value = g.variety || "";
+          if (!document.getElementById("germProdCode").value) document.getElementById("germProdCode").value = g.prodCode || g.productionCode || "";
+        }
+      });
+
+      function renderGerm() {
+        if (!germBody) return;
+        const all = loadGerm();
+        const q = (germSearch?.value || "").trim().toLowerCase();
+        const nursCnt = all.filter(x => x.type === "Nursery").length;
+        const pepCnt = all.filter(x => x.type === "Pepper").length;
+        const g14Vals = all.map(x => parseFloat(x.germ14)).filter(v => !isNaN(v) && v >= 0);
+        const avg14 = g14Vals.length ? Math.round(g14Vals.reduce((a,b)=>a+b,0) / g14Vals.length) : 0;
+
+        const kt = document.getElementById("germKpiTotal");
+        const kn = document.getElementById("germKpiNursery");
+        const kp = document.getElementById("germKpiPepper");
+        const ka = document.getElementById("germKpiAvg");
+        if (kt) kt.textContent = all.length;
+        if (kn) kn.textContent = nursCnt;
+        if (kp) kp.textContent = pepCnt;
+        if (ka) ka.textContent = avg14 + "%";
+
+        const filtered = all.filter(r => {
+          if (germFilter !== "All" && r.type !== germFilter) return false;
+          if (!q) return true;
+          const hay = [r.type, r.grower, r.village, r.variety, r.varietyCode, r.prodCode, r.batch, r.seedRecDate, r.status, r.remark].join(" ").toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (!filtered.length) {
+          germBody.innerHTML = `<tr><td colspan="12" class="text-center py-8 text-slate-400 font-semibold">कोणत्याही Germination एन्ट्री नाहीत. "+ Add Germination" दाबा.</td></tr>`;
+          return;
+        }
+        germBody.innerHTML = filtered.map(r => {
+          const d7 = addDaysStr(r.seedRecDate, 7);
+          const d14 = addDaysStr(r.seedRecDate, 14);
+          const stCls = r.status === "Pass" ? "bg-emerald-100 text-emerald-900" : (r.status === "Fail" ? "bg-rose-100 text-rose-900" : "bg-amber-100 text-amber-900");
+          const tyCls = r.type === "Pepper" ? "bg-amber-50 text-amber-900 border-amber-300" : "bg-emerald-50 text-emerald-900 border-emerald-300";
+          return `<tr class="border-b border-slate-100 hover:bg-slate-50">
+            <td class="px-2 py-2"><span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${tyCls}">${escapeH(r.type)}</span></td>
+            <td class="px-2 py-2 font-bold text-slate-900">${escapeH(r.grower)}</td>
+            <td class="px-2 py-2">${escapeH(r.village || "-")}</td>
+            <td class="px-2 py-2">${escapeH(r.variety || "-")}${r.varietyCode ? `<div class="text-[10px] text-slate-500">${escapeH(r.varietyCode)}</div>` : ""}</td>
+            <td class="px-2 py-2 font-mono text-[10px]">${escapeH(r.prodCode || "-")}</td>
+            <td class="px-2 py-2">${escapeH(r.seedRecDate || "-")}</td>
+            <td class="px-2 py-2">${r.moisture ? escapeH(r.moisture) + "%" : "-"}</td>
+            <td class="px-2 py-2">${escapeH(r.qty || "-")} / ${escapeH(r.bags || "-")} / ${escapeH(r.batch || "-")}</td>
+            <td class="px-2 py-2 font-bold">${r.germ7 !== "" && r.germ7 != null ? escapeH(r.germ7) + "%" : "-"}${d7 ? `<div class="text-[9px] text-slate-500">Due: ${d7}</div>` : ""}</td>
+            <td class="px-2 py-2 font-bold">${r.germ14 !== "" && r.germ14 != null ? escapeH(r.germ14) + "%" : "-"}${d14 ? `<div class="text-[9px] text-slate-500">Due: ${d14}</div>` : ""}</td>
+            <td class="px-2 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stCls}">${escapeH(r.status || "Pending")}</span></td>
+            <td class="px-2 py-2 text-center whitespace-nowrap">
+              <button type="button" data-germ-wa="${escapeH(r.id)}" class="px-2 py-1 rounded bg-green-600 text-white text-[10px] font-bold">WA</button>
+              <button type="button" data-germ-edit="${escapeH(r.id)}" class="px-2 py-1 rounded bg-sky-600 text-white text-[10px] font-bold">Edit</button>
+              <button type="button" data-germ-del="${escapeH(r.id)}" class="px-2 py-1 rounded bg-rose-600 text-white text-[10px] font-bold">Del</button>
+            </td>
+          </tr>`;
+        }).join("");
+      }
+
+      document.querySelectorAll(".germ-filter-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          germFilter = b.dataset.germFilter || "All";
+          document.querySelectorAll(".germ-filter-btn").forEach(x => {
+            x.classList.remove("bg-[#0f524a]", "text-white");
+            x.classList.add("text-teal-900");
+          });
+          b.classList.add("bg-[#0f524a]", "text-white");
+          b.classList.remove("text-teal-900");
+          renderGerm();
+        });
+      });
+
+      germSearch?.addEventListener("input", renderGerm);
+
+      document.getElementById("germAddNewBtn")?.addEventListener("click", () => {
+        populateGrowerDatalist();
+        germForm.reset();
+        document.getElementById("germEditId").value = "";
+        document.getElementById("germFormTitle").textContent = "Add Germination Entry";
+        document.getElementById("germSeedRecDate").value = new Date().toISOString().slice(0, 10);
+        updateDueHints();
+        germForm.classList.remove("hidden");
+      });
+
+      document.getElementById("germCancelFormBtn")?.addEventListener("click", () => germForm.classList.add("hidden"));
+
+      germForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("germEditId").value || ("grm_" + Date.now());
+        const rec = {
+          id,
+          type: document.getElementById("germType").value,
+          grower: document.getElementById("germGrower").value.trim(),
+          village: document.getElementById("germVillage").value.trim(),
+          variety: document.getElementById("germVariety").value.trim(),
+          varietyCode: document.getElementById("germVarietyCode").value.trim(),
+          prodCode: document.getElementById("germProdCode").value.trim(),
+          seedRecDate: document.getElementById("germSeedRecDate").value,
+          moisture: document.getElementById("germMoisture").value.trim(),
+          qty: document.getElementById("germQty").value.trim(),
+          bags: document.getElementById("germBags").value.trim(),
+          batch: document.getElementById("germBatch").value.trim(),
+          germ7: document.getElementById("germFirst7").value.trim(),
+          germ14: document.getElementById("germSecond14").value.trim(),
+          status: document.getElementById("germStatus").value,
+          remark: document.getElementById("germRemark").value.trim(),
+          updatedAt: new Date().toISOString()
+        };
+        const list = loadGerm();
+        const idx = list.findIndex(x => x.id === id);
+        if (idx >= 0) list[idx] = rec; else list.unshift(rec);
+        saveGerm(list);
+        germForm.classList.add("hidden");
+        renderGerm();
+        if (typeof showAppToast === "function") showAppToast("✅ Germination एन्ट्री सेव्ह झाली!");
+      });
+
+      germBody?.addEventListener("click", (e) => {
+        const waId = e.target?.dataset?.germWa;
+        const editId = e.target?.dataset?.germEdit;
+        const delId = e.target?.dataset?.germDel;
+        const list = loadGerm();
+        if (waId) {
+          const r = list.find(x => x.id === waId);
+          if (!r) return;
+          const d7 = addDaysStr(r.seedRecDate, 7);
+          const d14 = addDaysStr(r.seedRecDate, 14);
+          const msg = [
+            "*Kamaksha Agro Services*",
+            "*GERMINATION REPORT (" + r.type + ")*",
+            "------------------------------",
+            "Grower: " + r.grower,
+            r.village ? "Village: " + r.village : "",
+            "Variety: " + (r.variety || "-") + (r.varietyCode ? " (" + r.varietyCode + ")" : ""),
+            r.prodCode ? "Prod. Code: " + r.prodCode : "",
+            "Seed Rec. Date: " + (r.seedRecDate || "-"),
+            "Moisture: " + (r.moisture ? r.moisture + "%" : "-") + " | Qty: " + (r.qty || "-") + " | Bags: " + (r.bags || "-") + " | Batch: " + (r.batch || "-"),
+            "1st Germ. (7 Days): " + (r.germ7 !== "" ? r.germ7 + "%" : "Pending") + (d7 ? " (Due: " + d7 + ")" : ""),
+            "2nd Germ. (14 Days): " + (r.germ14 !== "" ? r.germ14 + "%" : "Pending") + (d14 ? " (Due: " + d14 + ")" : ""),
+            "Status: " + (r.status || "Pending"),
+            r.remark ? "Remark: " + r.remark : ""
+          ].filter(Boolean).join("\n");
+          window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+        } else if (editId) {
+          const r = list.find(x => x.id === editId);
+          if (!r) return;
+          populateGrowerDatalist();
+          document.getElementById("germEditId").value = r.id;
+          document.getElementById("germType").value = r.type || "Nursery";
+          document.getElementById("germGrower").value = r.grower || "";
+          document.getElementById("germVillage").value = r.village || "";
+          document.getElementById("germVariety").value = r.variety || "";
+          document.getElementById("germVarietyCode").value = r.varietyCode || "";
+          document.getElementById("germProdCode").value = r.prodCode || "";
+          document.getElementById("germSeedRecDate").value = r.seedRecDate || "";
+          document.getElementById("germMoisture").value = r.moisture || "";
+          document.getElementById("germQty").value = r.qty || "";
+          document.getElementById("germBags").value = r.bags || "";
+          document.getElementById("germBatch").value = r.batch || "";
+          document.getElementById("germFirst7").value = r.germ7 || "";
+          document.getElementById("germSecond14").value = r.germ14 || "";
+          document.getElementById("germStatus").value = r.status || "Pending";
+          document.getElementById("germRemark").value = r.remark || "";
+          document.getElementById("germFormTitle").textContent = "Edit Germination Entry";
+          updateDueHints();
+          germForm.classList.remove("hidden");
+        } else if (delId) {
+          if (!confirm("ही Germination एन्ट्री डिलीट करायची का?")) return;
+          if (typeof window.markKamakshaDeleted === "function") window.markKamakshaDeleted(delId);
+          saveGerm(list.filter(x => x.id !== delId));
+          renderGerm();
+        }
+      });
+
+      // Open / hide Germination section cleanly with Focus Mode
+      function showGerminationModule() {
+        document.querySelectorAll("main > section, body > section").forEach(s => {
+          if (s.id === "sectionGermination") s.classList.remove("hidden");
+          else if (s.id && s.id.startsWith("section")) s.classList.add("hidden");
+        });
+        document.body.classList.add("in-module-focus");
+        const titleEl = document.getElementById("focusActiveTitle");
+        if (titleEl) titleEl.textContent = "Germination (Nursery & Pepper)";
+        renderGerm();
+      }
+
+      btnGerm?.addEventListener("click", (e) => {
+        e.preventDefault();
+        showGerminationModule();
+      });
+
+      document.querySelectorAll('button[id^="tab"]').forEach(b => {
+        if (b.id !== "tabGerminationBtn") {
+          b.addEventListener("click", () => secGerm?.classList.add("hidden"));
+        }
+      });
+      document.getElementById("focusBackBtn")?.addEventListener("click", () => secGerm?.classList.add("hidden"));
+
+      // ---- GOOGLE MAPS FULL-ROUTE OPENER FOR DAILY ATTENDANCE ----
+      window.openRouteInGoogleMaps = function(points) {
+        const pts = (points || []).filter(p => p && isFinite(p.lat) && isFinite(p.lng));
+        if (!pts.length) {
+          if (typeof showAppToast === "function") showAppToast("या दिवसाचे GPS लोकेशन उपलब्ध नाहीत.");
+          return;
+        }
+        if (pts.length === 1) {
+          window.open(`https://www.google.com/maps?q=${pts[0].lat},${pts[0].lng}`, "_blank");
+          return;
+        }
+        const origin = `${pts[0].lat},${pts[0].lng}`;
+        const dest = `${pts[pts.length - 1].lat},${pts[pts.length - 1].lng}`;
+        // Google Maps supports up to ~9 waypoints in URL
+        const middle = pts.slice(1, -1);
+        const step = Math.max(1, Math.ceil(middle.length / 8));
+        const wp = middle.filter((_, i) => i % step === 0).slice(0, 8).map(p => `${p.lat},${p.lng}`).join("|");
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${wp ? "&waypoints=" + encodeURIComponent(wp) : ""}&travelmode=driving`;
+        window.open(url, "_blank");
+      };
+
+      // Inject 1-tap "Open Route in Google Maps" button into Attendance/Route section if present
+      const attSec = document.getElementById("sectionAttendance") || document.getElementById("sectionAttend");
+      if (attSec && !document.getElementById("openDayRouteGmapsBtn")) {
+        const bar = document.createElement("div");
+        bar.className = "mb-3 p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs";
+        bar.innerHTML = `<div class="font-bold text-sky-950">🗺️ Staff Daily Route (Google Maps)</div>
+          <div class="flex items-center gap-2">
+            <input type="date" id="rtGmapsDate" value="${new Date().toISOString().slice(0,10)}" class="px-2 py-1 rounded-lg border border-sky-300 bg-white text-[11px]" />
+            <button type="button" id="openDayRouteGmapsBtn" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-bold text-[11px]">Open Full Route in Google Maps ↗</button>
+          </div>`;
+        attSec.prepend(bar);
+        document.getElementById("openDayRouteGmapsBtn")?.addEventListener("click", () => {
+          const d = document.getElementById("rtGmapsDate")?.value || new Date().toISOString().slice(0,10);
+          const allPts = [];
+          try {
+            const raw = localStorage.getItem(typeof ROUTE_LOG_KEY !== "undefined" ? ROUTE_LOG_KEY : "kamaksha_route_log_v1");
+            const arr = JSON.parse(raw || "[]");
+            if (Array.isArray(arr)) {
+              arr.forEach(item => {
+                const ts = String(item.date || item.time || item.ts || "");
+                if (!d || ts.includes(d)) {
+                  const lat = parseFloat(item.lat), lng = parseFloat(item.lng);
+                  if (isFinite(lat) && isFinite(lng)) allPts.push({ lat, lng });
+                }
+              });
+            }
+          } catch(e) {}
+          window.openRouteInGoogleMaps(allPts);
+        });
+      }
+
+      // ---- 1-CLICK FIREBASE FIRESTORE LIVE SYNC ----
+      const FB_CFG_KEY = "kamaksha_firebase_config_v1";
+      const openFbBtn = document.getElementById("openFirebaseSetupBtn");
+      const fbModal = document.getElementById("firebaseSetupModal");
+      const closeFbBtn = document.getElementById("closeFirebaseSetupBtn");
+      const fbArea = document.getElementById("fbConfigTextarea");
+      const fbStatus = document.getElementById("fbConnStatusBox");
+      const fbLabel = document.getElementById("fbHeaderBtnLabel");
+      let fbDb = null;
+      let fbTimer = null;
+      let fbIgnoreNextSnap = false;
+
+      function parseFirebaseConfig(raw) {
+        if (!raw) return null;
+        try { return JSON.parse(raw); } catch(e) {}
+        const obj = {};
+        ["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId"].forEach(k => {
+          const m = raw.match(new RegExp(k + '\\s*[:=]\\s*["\']([^"\']+)["\']'));
+          if (m) obj[k] = m[1].trim();
+        });
+        return (obj.apiKey && obj.projectId) ? obj : null;
+      }
+
+      function setFbStatus(msg, ok) {
+        if (fbStatus) {
+          fbStatus.textContent = "Status: " + msg;
+          fbStatus.className = ok
+            ? "p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold"
+            : "p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold";
+        }
+        if (fbLabel) fbLabel.textContent = ok ? "Live ✓" : "Firebase";
+      }
+
+      function loadScriptOnce(src) {
+        return new Promise((res, rej) => {
+          if (document.querySelector(`script[src="${src}"]`)) return res();
+          const s = document.createElement("script");
+          s.src = src;
+          s.onload = res;
+          s.onerror = rej;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function initFirebaseLive(cfg) {
+        if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
+        setFbStatus("Connecting to " + cfg.projectId + "...", false);
+        try {
+          await loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+          await loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js");
+          if (!firebase.apps.length) firebase.initializeApp(cfg);
+          fbDb = firebase.firestore();
+          setFbStatus("Connected LIVE to " + cfg.projectId + " ✓", true);
+
+          // Real-time listener: instant multi-device update!
+          fbDb.collection("kamaksha_erp_sync").doc("master_store").onSnapshot((doc) => {
+            if (fbIgnoreNextSnap) { fbIgnoreNextSnap = false; return; }
+            if (!doc.exists) return;
+            const data = doc.data();
+            if (data && data.payloadJson) {
+              try {
+                const parsed = JSON.parse(data.payloadJson);
+                if (parsed && parsed.store) {
+                  Object.keys(parsed.store).forEach(k => {
+                    const v = parsed.store[k];
+                    localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+                  });
+                  renderGerm();
+                  setFbStatus("Live Synced ✓ (" + new Date().toLocaleTimeString() + ")", true);
+                }
+              } catch(e) {}
+            }
+          }, (err) => setFbStatus("Firestore Error: " + err.message, false));
+          return true;
+        } catch (err) {
+          setFbStatus("Connection failed: " + (err && err.message || err), false);
+          return false;
+        }
+      }
+
+      async function fbPushNow() {
+        if (!fbDb) { setFbStatus("आधी Firebase Connect करा!", false); return; }
+        try {
+          const payload = (typeof buildFullBackupPayload === "function") ? buildFullBackupPayload() : { store: {} };
+          fbIgnoreNextSnap = true;
+          await fbDb.collection("kamaksha_erp_sync").doc("master_store").set({
+            payloadJson: JSON.stringify(payload),
+            updatedAt: new Date().toISOString()
+          });
+          setFbStatus("Pushed to Firebase ✓ (" + new Date().toLocaleTimeString() + ")", true);
+          if (typeof showAppToast === "function") showAppToast("🔥 सर्व डेटा Firebase वर सेव्ह झाला!");
+        } catch(err) {
+          setFbStatus("Push failed: " + (err && err.message || err), false);
+        }
+      }
+
+      async function fbPullNow() {
+        if (!fbDb) { setFbStatus("आधी Firebase Connect करा!", false); return; }
+        try {
+          const doc = await fbDb.collection("kamaksha_erp_sync").doc("master_store").get();
+          if (!doc.exists) { setFbStatus("Firebase वर अजून डेटा नाही — आधी Push Now दाबा.", false); return; }
+          const parsed = JSON.parse(doc.data().payloadJson || "{}");
+          if (parsed && parsed.store) {
+            Object.keys(parsed.store).forEach(k => {
+              const v = parsed.store[k];
+              localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+            });
+            setFbStatus("Pulled from Firebase ✓", true);
+            if (typeof showAppToast === "function") showAppToast("✅ Firebase डेटा लोड झाला — पेज रिफ्रेश करा!");
+          }
+        } catch(err) {
+          setFbStatus("Pull failed: " + (err && err.message || err), false);
+        }
+      }
+
+      window.fbPushDebounced = function() {
+        if (!fbDb) return;
+        clearTimeout(fbTimer);
+        fbTimer = setTimeout(fbPushNow, 2000);
+      };
+
+      openFbBtn?.addEventListener("click", () => {
+        if (fbArea) fbArea.value = localStorage.getItem(FB_CFG_KEY) || "";
+        fbModal?.classList.remove("hidden");
+      });
+      closeFbBtn?.addEventListener("click", () => fbModal?.classList.add("hidden"));
+      fbModal?.addEventListener("click", (e) => { if (e.target === fbModal) fbModal.classList.add("hidden"); });
+
+      document.getElementById("fbSaveConnectBtn")?.addEventListener("click", async () => {
+        const raw = (fbArea?.value || "").trim();
+        const cfg = parseFirebaseConfig(raw);
+        if (!cfg) { setFbStatus("Invalid config! apiKey आणि projectId असलेला पूर्ण कोड पेस्ट करा.", false); return; }
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+        const ok = await initFirebaseLive(cfg);
+        if (ok && typeof showAppToast === "function") showAppToast("🔥 Firebase Live Sync सुरू झाले!");
+      });
+      document.getElementById("fbPushNowBtn")?.addEventListener("click", fbPushNow);
+      document.getElementById("fbPullNowBtn")?.addEventListener("click", fbPullNow);
+
+      // Auto-connect on startup if already saved
+      try {
+        const savedCfg = parseFirebaseConfig(localStorage.getItem(FB_CFG_KEY) || "");
+        if (savedCfg) initFirebaseLive(savedCfg);
+      } catch(e) {}
+    })();
+  </script>
+
 </body>
 </html>
