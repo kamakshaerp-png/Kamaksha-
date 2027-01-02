@@ -17315,7 +17315,7 @@ function dailyRefreshAllCompanyExcel() {
     <div class="bg-white rounded-2xl shadow-2xl border border-amber-300 w-full max-w-lg overflow-hidden">
       <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-amber-300">🔥 Firebase Firestore Live Sync</h3>
+          <h3 class="text-sm font-extrabold text-amber-300">🔥 Firebase Firestore Live Sync <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-black">v63</span></h3>
           <p class="text-[10px] text-teal-100">तुमचा firebaseConfig एकदाच पेस्ट करा — सर्व फोनवर instant sync सुरू होईल</p>
         </div>
         <button type="button" id="closeFirebaseSetupBtn" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
@@ -17661,7 +17661,7 @@ function dailyRefreshAllCompanyExcel() {
         messagingSenderId: "75119154717",
         appId: "1:75119154717:web:222fbc11b6945e0d6658f4"
       };
-      const CHUNK_SIZE = 600000; // Safe well under Firestore's 1,048,487 byte limit
+      const CHUNK_SIZE = 250000; // Ultra-safe for 3-byte Marathi UTF-8 (< 750 KB) // Safe well under Firestore's 1,048,487 byte limit
       const openFbBtn = document.getElementById("openFirebaseSetupBtn");
       const fbModal = document.getElementById("firebaseSetupModal");
       const closeFbBtn = document.getElementById("closeFirebaseSetupBtn");
@@ -17800,7 +17800,7 @@ function dailyRefreshAllCompanyExcel() {
             totalChunks,
             totalBytes: jsonStr.length,
             syncId,
-            version: "v62",
+            version: "v63",
             updatedAt: new Date().toISOString()
           });
 
