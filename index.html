@@ -17651,8 +17651,17 @@ function dailyRefreshAllCompanyExcel() {
         });
       }
 
-      // ---- 1-CLICK FIREBASE FIRESTORE LIVE SYNC ----
+      // ---- v62: CHUNKED UNLIMITED FIRESTORE LIVE SYNC (AUTO-CONNECTED + ZERO 1MB LIMIT) ----
       const FB_CFG_KEY = "kamaksha_firebase_config_v1";
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBnQtc982rYqdd7s2XE-R8Zxgjqq0EyVDE",
+        authDomain: "kamaksha-agro-service.firebaseapp.com",
+        projectId: "kamaksha-agro-service",
+        storageBucket: "kamaksha-agro-service.firebasestorage.app",
+        messagingSenderId: "75119154717",
+        appId: "1:75119154717:web:222fbc11b6945e0d6658f4"
+      };
+      const CHUNK_SIZE = 600000; // Safe well under Firestore's 1,048,487 byte limit
       const openFbBtn = document.getElementById("openFirebaseSetupBtn");
       const fbModal = document.getElementById("firebaseSetupModal");
       const closeFbBtn = document.getElementById("closeFirebaseSetupBtn");
@@ -17661,7 +17670,8 @@ function dailyRefreshAllCompanyExcel() {
       const fbLabel = document.getElementById("fbHeaderBtnLabel");
       let fbDb = null;
       let fbTimer = null;
-      let fbIgnoreNextSnap = false;
+      let fbIgnoreSyncId = "";
+      let fbIsSyncing = false;
 
       function parseFirebaseConfig(raw) {
         if (!raw) return null;
@@ -17695,6 +17705,41 @@ function dailyRefreshAllCompanyExcel() {
         });
       }
 
+      function applyStoreSafe(parsed) {
+        if (!parsed || !parsed.store || typeof parsed.store !== "object") return;
+        Object.keys(parsed.store).forEach(k => {
+          try {
+            const v = parsed.store[k];
+            localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+          } catch(e) {}
+        });
+        if (typeof renderGerm === "function") renderGerm();
+      }
+
+      async function pullChunkedFromFirestore() {
+        if (!fbDb) return null;
+        const metaDoc = await fbDb.collection("kamaksha_erp_sync").doc("master_meta").get();
+        if (metaDoc.exists) {
+          const meta = metaDoc.data() || {};
+          const total = parseInt(meta.totalChunks || 0, 10);
+          if (total > 0) {
+            const parts = [];
+            for (let i = 0; i < total; i++) {
+              const cd = await fbDb.collection("kamaksha_erp_sync").doc("chunk_" + i).get();
+              if (!cd.exists) throw new Error("Missing chunk_" + i);
+              parts.push(cd.data().data || "");
+            }
+            return { meta, parsed: JSON.parse(parts.join("")) };
+          }
+        }
+        // Fallback: legacy single master_store doc
+        const leg = await fbDb.collection("kamaksha_erp_sync").doc("master_store").get();
+        if (leg.exists && leg.data().payloadJson) {
+          return { meta: leg.data(), parsed: JSON.parse(leg.data().payloadJson) };
+        }
+        return null;
+      }
+
       async function initFirebaseLive(cfg) {
         if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
         setFbStatus("Connecting to " + cfg.projectId + "...", false);
@@ -17705,24 +17750,19 @@ function dailyRefreshAllCompanyExcel() {
           fbDb = firebase.firestore();
           setFbStatus("Connected LIVE to " + cfg.projectId + " ✓", true);
 
-          // Real-time listener: instant multi-device update!
-          fbDb.collection("kamaksha_erp_sync").doc("master_store").onSnapshot((doc) => {
-            if (fbIgnoreNextSnap) { fbIgnoreNextSnap = false; return; }
+          // Listen to lightweight master_meta doc (always < 1 KB!)
+          fbDb.collection("kamaksha_erp_sync").doc("master_meta").onSnapshot(async (doc) => {
             if (!doc.exists) return;
-            const data = doc.data();
-            if (data && data.payloadJson) {
-              try {
-                const parsed = JSON.parse(data.payloadJson);
-                if (parsed && parsed.store) {
-                  Object.keys(parsed.store).forEach(k => {
-                    const v = parsed.store[k];
-                    localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
-                  });
-                  renderGerm();
-                  setFbStatus("Live Synced ✓ (" + new Date().toLocaleTimeString() + ")", true);
-                }
-              } catch(e) {}
-            }
+            const meta = doc.data() || {};
+            if (meta.syncId && meta.syncId === fbIgnoreSyncId) return;
+            if (fbIsSyncing) return;
+            try {
+              const res = await pullChunkedFromFirestore();
+              if (res && res.parsed) {
+                applyStoreSafe(res.parsed);
+                setFbStatus("Live Synced ✓ (" + (meta.totalChunks || 1) + " parts, " + new Date().toLocaleTimeString() + ")", true);
+              }
+            } catch(e) {}
           }, (err) => setFbStatus("Firestore Error: " + err.message, false));
           return true;
         } catch (err) {
@@ -17733,47 +17773,78 @@ function dailyRefreshAllCompanyExcel() {
 
       async function fbPushNow() {
         if (!fbDb) { setFbStatus("आधी Firebase Connect करा!", false); return; }
+        if (fbIsSyncing) return;
+        fbIsSyncing = true;
         try {
           const payload = (typeof buildFullBackupPayload === "function") ? buildFullBackupPayload() : { store: {} };
-          fbIgnoreNextSnap = true;
-          await fbDb.collection("kamaksha_erp_sync").doc("master_store").set({
-            payloadJson: JSON.stringify(payload),
+          const jsonStr = JSON.stringify(payload);
+          const totalChunks = Math.max(1, Math.ceil(jsonStr.length / CHUNK_SIZE));
+          const syncId = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+          fbIgnoreSyncId = syncId;
+
+          setFbStatus("Uploading " + totalChunks + " part(s) (" + Math.round(jsonStr.length / 1024) + " KB)...", false);
+
+          // Write chunks sequentially (each <= 600 KB, safe under 1 MB!)
+          for (let i = 0; i < totalChunks; i++) {
+            const slice = jsonStr.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+            await fbDb.collection("kamaksha_erp_sync").doc("chunk_" + i).set({
+              idx: i,
+              syncId,
+              data: slice,
+              updatedAt: new Date().toISOString()
+            });
+          }
+
+          // Update master_meta LAST so listeners only pull after all chunks are saved
+          await fbDb.collection("kamaksha_erp_sync").doc("master_meta").set({
+            totalChunks,
+            totalBytes: jsonStr.length,
+            syncId,
+            version: "v62",
             updatedAt: new Date().toISOString()
           });
-          setFbStatus("Pushed to Firebase ✓ (" + new Date().toLocaleTimeString() + ")", true);
-          if (typeof showAppToast === "function") showAppToast("🔥 सर्व डेटा Firebase वर सेव्ह झाला!");
+
+          setFbStatus("Pushed ✓ (" + totalChunks + " parts, " + Math.round(jsonStr.length / 1024) + " KB at " + new Date().toLocaleTimeString() + ")", true);
+          if (typeof showAppToast === "function") showAppToast("🔥 सर्व डेटा + फोटो Firebase वर सेव्ह झाले! (" + totalChunks + " parts)");
         } catch(err) {
           setFbStatus("Push failed: " + (err && err.message || err), false);
+        } finally {
+          fbIsSyncing = false;
         }
       }
 
       async function fbPullNow() {
         if (!fbDb) { setFbStatus("आधी Firebase Connect करा!", false); return; }
+        if (fbIsSyncing) return;
+        fbIsSyncing = true;
         try {
-          const doc = await fbDb.collection("kamaksha_erp_sync").doc("master_store").get();
-          if (!doc.exists) { setFbStatus("Firebase वर अजून डेटा नाही — आधी Push Now दाबा.", false); return; }
-          const parsed = JSON.parse(doc.data().payloadJson || "{}");
-          if (parsed && parsed.store) {
-            Object.keys(parsed.store).forEach(k => {
-              const v = parsed.store[k];
-              localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
-            });
-            setFbStatus("Pulled from Firebase ✓", true);
-            if (typeof showAppToast === "function") showAppToast("✅ Firebase डेटा लोड झाला — पेज रिफ्रेश करा!");
+          setFbStatus("Pulling from Firebase...", false);
+          const res = await pullChunkedFromFirestore();
+          if (!res || !res.parsed) {
+            setFbStatus("Firebase वर अजून डेटा नाही — आधी Push Now दाबा.", false);
+            return;
           }
+          applyStoreSafe(res.parsed);
+          const tc = (res.meta && res.meta.totalChunks) || 1;
+          setFbStatus("Pulled ✓ (" + tc + " parts, " + new Date().toLocaleTimeString() + ")", true);
+          if (typeof showAppToast === "function") showAppToast("✅ Firebase डेटा लोड झाला — पेज रिफ्रेश करा!");
         } catch(err) {
           setFbStatus("Pull failed: " + (err && err.message || err), false);
+        } finally {
+          fbIsSyncing = false;
         }
       }
 
       window.fbPushDebounced = function() {
         if (!fbDb) return;
         clearTimeout(fbTimer);
-        fbTimer = setTimeout(fbPushNow, 2000);
+        fbTimer = setTimeout(fbPushNow, 2500);
       };
 
       openFbBtn?.addEventListener("click", () => {
-        if (fbArea) fbArea.value = localStorage.getItem(FB_CFG_KEY) || "";
+        if (fbArea) {
+          fbArea.value = localStorage.getItem(FB_CFG_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+        }
         fbModal?.classList.remove("hidden");
       });
       closeFbBtn?.addEventListener("click", () => fbModal?.classList.add("hidden"));
@@ -17781,8 +17852,7 @@ function dailyRefreshAllCompanyExcel() {
 
       document.getElementById("fbSaveConnectBtn")?.addEventListener("click", async () => {
         const raw = (fbArea?.value || "").trim();
-        const cfg = parseFirebaseConfig(raw);
-        if (!cfg) { setFbStatus("Invalid config! apiKey आणि projectId असलेला पूर्ण कोड पेस्ट करा.", false); return; }
+        const cfg = parseFirebaseConfig(raw) || DEFAULT_FIREBASE_CONFIG;
         localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
         const ok = await initFirebaseLive(cfg);
         if (ok && typeof showAppToast === "function") showAppToast("🔥 Firebase Live Sync सुरू झाले!");
@@ -17790,10 +17860,11 @@ function dailyRefreshAllCompanyExcel() {
       document.getElementById("fbPushNowBtn")?.addEventListener("click", fbPushNow);
       document.getElementById("fbPullNowBtn")?.addEventListener("click", fbPullNow);
 
-      // Auto-connect on startup if already saved
+      // Auto-connect on startup using saved config OR embedded DEFAULT_FIREBASE_CONFIG
       try {
-        const savedCfg = parseFirebaseConfig(localStorage.getItem(FB_CFG_KEY) || "");
-        if (savedCfg) initFirebaseLive(savedCfg);
+        const savedCfg = parseFirebaseConfig(localStorage.getItem(FB_CFG_KEY) || "") || DEFAULT_FIREBASE_CONFIG;
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(savedCfg));
+        initFirebaseLive(savedCfg);
       } catch(e) {}
     })();
   </script>
