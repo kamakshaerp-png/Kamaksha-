@@ -512,10 +512,13 @@
       padding-left: 24px !important;
       padding-right: 24px !important;
     }
-    body.force-desktop-view #moduleTabsBar {
+    body.force-desktop-view:not(.in-module-focus) #moduleTabsBar {
       display: flex !important;
       flex-wrap: wrap !important;
       gap: 8px !important;
+    }
+    body.in-module-focus #moduleTabsBar {
+      display: none !important;
     }
     body.force-desktop-view .overflow-x-auto {
       max-width: 100% !important;
@@ -576,6 +579,9 @@
         </button>
         <button type="button" id="openSecurityLockBtn" title="App Lock (PIN / Face / Biometric)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold shadow-sm transition-colors">
           <span>🔒</span><span class="hidden sm:inline">Lock</span>
+        </button>
+        <button type="button" id="openDriveShortcutsBtn" class="hidden inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-[11px] font-bold px-2.5 py-2 rounded-xl transition-colors" title="Google Drive बॅकअप फाईल व फोटो फोल्डर थेट उघडा">
+          <span>📁</span><span>Drive &amp; Photos</span>
         </button>
         <button id="permCloudStatusPill" type="button" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[11px] font-bold px-2.5 py-2 rounded-xl border border-emerald-200 transition-colors" title="Permanent Google Drive & Sheet Auto-Backup Active (Tap to sync now)">
           <span id="permCloudDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
@@ -741,8 +747,10 @@
 
     <!-- Focus Mode Back Bar (shown whenever any module is opened) -->
     <div id="focusBackBar" class="hidden flex items-center justify-between gap-2 bg-white border border-emerald-200 rounded-xl px-3 py-2 shadow-sm">
-      <button type="button" id="focusBackHomeBtn" class="inline-flex items-center gap-1.5 bg-[#0f524a] hover:bg-teal-900 text-amber-300 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-sm">← 🏠 Dashboard</button>
-      <span id="focusActiveModuleTitle" class="text-xs font-extrabold text-slate-800 truncate"></span>
+      <button type="button" id="focusBackHomeBtn" class="inline-flex items-center gap-1.5 bg-[#0f524a] hover:bg-teal-900 text-amber-300 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-sm shrink-0">← 🏠 Dashboard</button>
+      <span id="focusActiveModuleTitle" class="text-xs font-extrabold text-slate-800 truncate flex-1 text-center"></span>
+      <button type="button" id="openCompletedArchiveBtn" class="hidden inline-flex items-center gap-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold px-2.5 py-1.5 rounded-lg shadow-sm shrink-0" title="Completed / Season Archive पहा (फक्त Admin & Manager)">✅ Completed</button>
+      <button type="button" id="focusShareWaBtn" class="inline-flex items-center gap-1 bg-[#128C7E] hover:bg-emerald-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-lg shadow-sm shrink-0" title="हे मॉड्यूल WhatsApp वर शेअर करा">📲 WhatsApp</button>
     </div>
 
     <!-- Module Tabs -->
@@ -753,8 +761,8 @@
       <button id="tabFirstVisitBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors whitespace-nowrap">
         ⭐ First Visit
       </button>
-      <button id="tabOtherWorkBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition-colors whitespace-nowrap">
-        🧰 Other Work
+      <button id="tabDailyActivityBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 transition-colors whitespace-nowrap">
+        📅 Daily Activity
       </button>
       <button id="tabOfficeStockBtn" class="px-4 py-2 text-sm font-semibold rounded-xl bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-colors">
         Office Stock Seed Entry
@@ -1619,7 +1627,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
           <input id="rtStaffName" type="text" placeholder="Staff Name (e.g. Rajesh)" class="sm:col-span-3 border border-slate-200 bg-white rounded-lg px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600" />
-          <input id="rtStopNote" type="text" placeholder="Village / Plot / Note (Optional)" class="sm:col-span-4 border border-slate-200 bg-white rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <input id="rtStopNote" type="text" placeholder="आजचा टूर प्लॅन * (उदा. Kingaon Raja → Warphal → Jalna)" class="sm:col-span-4 border border-slate-200 bg-white rounded-lg px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-600" />
           <div class="sm:col-span-5 flex flex-wrap gap-1.5">
             <button type="button" id="rtStartBtn" class="flex-1 min-w-[90px] bg-[#0f524a] hover:bg-teal-900 text-white text-xs font-bold py-2 px-2.5 rounded-lg shadow-sm">▶ Start Duty</button>
             <button type="button" id="rtStopAddBtn" class="hidden" aria-hidden="true" tabindex="-1"></button>
@@ -1627,6 +1635,20 @@
           </div>
         </div>
 
+        
+        <div id="rtEndPhotoBar" class="rounded-xl border border-rose-200 bg-rose-50/60 p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="rtEndPhotoPreview" src="" alt="" class="hidden w-11 h-11 rounded-lg object-cover border border-rose-300 shrink-0 cursor-pointer" onclick="window.openPhotoZoom && window.openPhotoZoom(this.src, 'End Duty Photo')" />
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-800">📸 End Duty Photo (ड्युटी संपल्याचा लाईव्ह लोकेशन फोटो *)</div>
+              <div id="rtEndPhotoStatus" class="text-[11px] font-semibold text-rose-700 truncate">End Duty करण्यापूर्वी फोटो आवश्यक</div>
+            </div>
+          </div>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer shrink-0 shadow-sm">
+            <span>📷 फोटो काढा</span>
+            <input type="file" id="rtEndPhotoInput" accept="image/*" capture="environment" class="hidden" />
+          </label>
+        </div>
         <div id="rtLiveStatusBar" class="rounded-xl border border-teal-200 bg-white px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
             <span id="rtLiveDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
@@ -1711,6 +1733,34 @@
               <option value="Poor">Poor (खराब / तक्रार)</option>
             </select>
           </div>
+                    <div id="fvModPhotosBox" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <img id="fvModMalePhotoPrev" src="" alt="" class="hidden w-11 h-11 rounded-lg object-cover border border-sky-300 shrink-0 cursor-pointer" onclick="window.openPhotoZoom && window.openPhotoZoom(this.src, 'Male Trays Photo')" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-sky-950">📸 Male Trays Photo *</div>
+                  <div id="fvModMalePhotoStatus" class="text-[11px] font-semibold text-sky-800 truncate">फोटो आवश्यक</div>
+                </div>
+              </div>
+              <label class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-[11px] font-extrabold cursor-pointer shrink-0">
+                <span>काढा</span>
+                <input type="file" id="fvModMalePhotoInput" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
+            <div class="rounded-xl border border-pink-200 bg-pink-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <img id="fvModFemalePhotoPrev" src="" alt="" class="hidden w-11 h-11 rounded-lg object-cover border border-pink-300 shrink-0 cursor-pointer" onclick="window.openPhotoZoom && window.openPhotoZoom(this.src, 'Female Trays Photo')" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-pink-950">📸 Female Trays Photo *</div>
+                  <div id="fvModFemalePhotoStatus" class="text-[11px] font-semibold text-pink-800 truncate">फोटो आवश्यक</div>
+                </div>
+              </div>
+              <label class="px-2.5 py-1.5 rounded-lg bg-pink-700 hover:bg-pink-800 text-white text-[11px] font-extrabold cursor-pointer shrink-0">
+                <span>काढा</span>
+                <input type="file" id="fvModFemalePhotoInput" accept="image/*" capture="environment" class="hidden" />
+              </label>
+            </div>
+          </div>
           <div class="rounded-xl border border-amber-300 bg-white p-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-800">📍 Location &amp; क्षेत्रफळ</div>
@@ -1731,45 +1781,77 @@
     </section>
 
     <!-- OTHER WORK MODULE (v37) -->
-    <section id="sectionOtherWork" class="hidden bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
-      <div class="bg-gradient-to-r from-indigo-950 to-slate-900 px-4 py-3 text-white flex flex-wrap items-center justify-between gap-2">
+    <section id="sectionDailyActivity" class="hidden bg-white rounded-2xl border border-teal-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0f524a] to-slate-900 px-4 py-3 text-white flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm sm:text-base font-extrabold text-amber-300">🧰 Other Work — इतर कामांची नोंद</h2>
-          <p class="text-[11px] text-indigo-100/90">Grower Visit सोडून इतर सर्व कामे फोटोसह (Manager व Admin ला दिसेल)</p>
+          <h2 class="text-sm sm:text-base font-extrabold text-amber-300">📅 Daily Activity — दिवसभराचा संपूर्ण डेटा</h2>
+          <p class="text-[11px] text-teal-100">तारीखानुसार Manager व Staff चे फोटो, लोकेशन, हजेरी, व्हिजिट, First Visit आणि Team Chat एकत्र पहा</p>
         </div>
-        <span id="owCountBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/15 text-amber-200">0 Entries</span>
+        <span id="daCountBadge" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2.5 py-1 rounded-full">0 Updates</span>
       </div>
-      <form id="owForm" class="p-4 space-y-3 border-b border-slate-200 bg-indigo-50/30">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Staff Name</label>
-            <input id="owStaffName" type="text" required placeholder="तुमचे नाव" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Work Title / कामाचे नाव *</label>
-            <input id="owTitle" type="text" required placeholder="उदा. नर्सरी पाहणी / ऑफिस काम / ट्रान्सपोर्ट" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
-          </div>
+
+      <!-- Filters Bar -->
+      <div class="p-3 bg-emerald-50/60 border-b border-teal-200 flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex items-center gap-1.5">
+          <label class="font-bold text-slate-700">तारीख:</label>
+          <input type="date" id="daDateFilter" class="px-2.5 py-1.5 rounded-lg border border-teal-300 bg-white font-semibold" />
+          <button type="button" id="daAllDatesBtn" class="px-2.5 py-1.5 rounded-lg bg-white border border-teal-300 text-teal-900 font-bold hover:bg-teal-100">सर्व तारखा</button>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Details / Remarks</label>
-          <textarea id="owRemarks" rows="2" placeholder="कामाची थोडक्यात माहिती लिहा..." class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"></textarea>
+        <select id="daStaffFilter" class="px-2.5 py-1.5 rounded-lg border border-teal-300 bg-white font-semibold">
+          <option value="">सर्व Manager व Staff</option>
+        </select>
+        <select id="daTypeFilter" class="px-2.5 py-1.5 rounded-lg border border-teal-300 bg-white font-semibold">
+          <option value="all">सर्व प्रकार (All)</option>
+          <option value="work">📷 Work Photo Updates</option>
+          <option value="firstVisit">⭐ First Visit</option>
+          <option value="visit">📍 Field Visit</option>
+          <option value="attend">🕒 Attendance / Route</option>
+          <option value="chat">💬 Team Chat</option>
+        </select>
+        <button type="button" id="daRefreshBtn" class="ml-auto px-3 py-1.5 rounded-lg bg-[#0f524a] hover:bg-teal-900 text-amber-300 font-bold">🔄 Refresh</button>
+      </div>
+
+      <!-- Summary Counters -->
+      <div id="daSummaryStrip" class="p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 border-b border-slate-200 text-xs">
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-500">एकूण नोंदी</div>
+          <div id="daSumTotal" class="text-lg font-extrabold text-[#0f524a]">0</div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-white p-2.5">
-          <div class="flex items-center gap-2.5">
-            <img id="owPhotoPreview" src="" alt="" class="hidden w-12 h-12 rounded-lg object-cover border border-indigo-300" />
-            <span id="owPhotoStatus" class="text-xs font-semibold text-slate-600">📷 कामाचा फोटो जोडा (GPS + नाव आपोआप फोटोवर येईल)</span>
-          </div>
-          <label class="cursor-pointer bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm">
-            📸 फोटो काढा / जोडा
-            <input id="owPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-500">फोटो अपलोड</div>
+          <div id="daSumPhotos" class="text-lg font-extrabold text-indigo-700">0</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-500">व्हिजिट्स / First Visit</div>
+          <div id="daSumVisits" class="text-lg font-extrabold text-amber-700">0</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+          <div class="text-[10px] font-bold text-slate-500">हजेरी / लोकेशन</div>
+          <div id="daSumAttend" class="text-lg font-extrabold text-emerald-700">0</div>
+        </div>
+      </div>
+
+      <!-- Staff / Manager Daily Photo Update Uploader (replaces Other Work) -->
+      <form id="daPostForm" class="p-3 sm:p-4 bg-white border-b border-slate-200 space-y-2.5 text-xs">
+        <div class="font-extrabold text-[#0f524a] text-xs flex items-center gap-1.5">📷 नवीन कामाचा फोटो / अपडेट टाका (GPS + नाव फोटोवर आपोआप येईल)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="daPostTitle" required placeholder="कामाचे नाव / अपडेट (उदा. प्लॉट पाहणी, मीटिंग, डिस्पॅच) *" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <input type="text" id="daPostNote" placeholder="रिमार्क्स / गाव / सविस्तर माहिती (ऐच्छिक)" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-900 font-bold cursor-pointer">
+            <span>📸 फोटो काढा / निवडा</span>
+            <input type="file" id="daPhotoInput" accept="image/*" capture="environment" class="hidden" />
           </label>
+          <span id="daPhotoStatus" class="text-[11px] text-slate-500 font-semibold truncate">फोटो निवडला नाही</span>
+          <button type="submit" class="ml-auto bg-[#0f524a] hover:bg-teal-900 text-amber-300 px-4 py-2 rounded-xl font-extrabold shadow-sm">✅ Update Save करा</button>
         </div>
-        <div class="flex justify-end">
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-800 hover:bg-indigo-900 text-amber-300 text-sm font-extrabold shadow-md">✅ Other Work Save करा</button>
-        </div>
+        <img id="daPhotoPreview" class="hidden w-24 h-24 rounded-xl object-cover border border-teal-300 shadow-sm" alt="preview" />
       </form>
-      <div class="p-4 space-y-2">
-        <div id="owListBody" class="space-y-2.5"></div>
+
+      <!-- Unified Timeline Feed -->
+      <div class="p-3 sm:p-4 bg-slate-50/70">
+        <div id="daTimelineBody" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -1796,6 +1878,7 @@
           <button type="button" id="adCallBtn" class="hidden px-3 py-2 text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-sm">Call</button>
           <button type="button" id="adPrintBtn" class="hidden px-3 py-2 text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-xl shadow-sm">Print / PDF</button>
           <button type="button" id="adWaShareBtn" class="hidden px-4 py-2 text-sm font-semibold bg-[#25D366] hover:bg-emerald-600 text-white rounded-xl shadow-sm">WhatsApp</button>
+          <button type="button" id="adShareWaBtn" class="px-4 py-2 text-sm font-bold bg-[#128C7E] hover:bg-emerald-800 text-white rounded-xl shadow-sm whitespace-nowrap">📲 WhatsApp</button>
           <button type="button" id="adClearBtn" class="px-4 py-2 text-sm font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl">Clear</button>
         </div>
 
@@ -2775,6 +2858,12 @@
       <div class="no-print px-5 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
         <h3 class="text-base font-bold text-slate-900">Invoice Print Preview</h3>
         <div class="flex items-center gap-2">
+          <button type="button" id="shareReceiptPngBtn" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg" title="WhatsApp वर PNG पावती पाठवा">
+            <span>Share PNG (WA)</span>
+          </button>
+          <button type="button" id="downloadReceiptPngBtn" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg" title="पावती PNG डाउनलोड करा">
+            <span>Save PNG</span>
+          </button>
           <button id="downloadPrintBtn" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Save Copy</span>
@@ -3821,6 +3910,10 @@
         <button type="button" id="closePlotMapBtn" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-xs">✕</button>
       </div>
 
+      <div class="px-3 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center gap-2 shrink-0">
+        <input id="pmPlaceSearchInput" type="text" placeholder="🔍 गाव / शहर शोधा (उदा. Jalna, Kingaon Raja) किंवा Lat,Lng पेस्ट करा" class="flex-1 min-w-0 px-3 py-1.5 text-xs bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <button type="button" id="pmPlaceSearchBtn" class="bg-[#0f524a] hover:bg-teal-900 text-amber-300 text-xs font-extrabold px-3 py-1.5 rounded-lg shrink-0">शोधा</button>
+      </div>
       <div class="relative flex-1 min-h-[300px] sm:min-h-[380px] bg-slate-900">
         <div id="leafletPlotMap" class="w-full h-full min-h-[300px] sm:min-h-[380px]"></div>
       </div>
@@ -4809,12 +4902,14 @@
             <td class="px-3 py-2.5">${esc(r.n12)}</td>
             <td class="px-3 py-2.5">${esc(r.n13)}</td>
             <td class="px-3 py-2.5 text-right sticky right-0 bg-white border-l border-slate-100">
+              <button data-nwa-id="${esc(r.id)}" class="nwa-btn text-xs font-semibold text-[#128C7E] hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">WA</button>
               <button data-nedit-id="${esc(r.id)}" class="nedit-btn text-xs font-semibold text-emerald-700 hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">Edit</button>
               <button data-ndel-id="${esc(r.id)}" class="ndel-btn text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50">Delete</button>
             </td>
           </tr>
         `).join("");
 
+        tbody.querySelectorAll(".nwa-btn").forEach(btn => btn.addEventListener("click", () => window.shareNurseryWhatsApp && window.shareNurseryWhatsApp(btn.dataset.nwaId)));
         tbody.querySelectorAll(".nedit-btn").forEach(btn => {
           btn.addEventListener("click", () => openEditNurseryModal(btn.dataset.neditId));
         });
@@ -6019,9 +6114,11 @@
 
     let scPrintAfterSave = false;
 
+    window.__activePrintCollectionId = null;
     function openPrintCollection(id) {
       const c = collectionRows.find(x => x.id === id);
       if (!c) return;
+      window.__activePrintCollectionId = id;
       const amt = Math.round((parseFloat(c.rate) || 0) * (parseFloat(c.qty) || 0));
       const logoSrc = document.querySelector("header img") ? document.querySelector("header img").src : "";
       const mob = getFarmerMobileForCollection(c);
@@ -6056,8 +6153,8 @@
                 <th class="border border-slate-400 px-2 py-2 text-left">Crop</th>
                 <th class="border border-slate-400 px-2 py-2 text-left">Variety</th>
                 <th class="border border-slate-400 px-2 py-2 text-right">Bags</th>
-                <th class="border border-slate-400 px-2 py-2 text-right">Weight</th>
-                <th class="border border-slate-400 px-2 py-2 text-right">Qty</th>
+                <th class="border border-slate-400 px-2 py-2 text-right">Approx. Weight /<br>Unprocessed Qty</th>
+                <th class="border border-slate-400 px-2 py-2 text-right">Total Qty</th>
                 <th class="border border-slate-400 px-2 py-2 text-right">Moisture %</th>
                 <th class="border border-slate-400 px-2 py-2 text-right">Rate (₹)</th>
                 <th class="border border-slate-400 px-2 py-2 text-right">Amount (₹)</th>
@@ -6079,7 +6176,7 @@
 
           <div class="border border-amber-300 bg-amber-50 rounded-lg p-3 mb-6 text-[11px] space-y-1">
             <p><strong>Quality Remark:</strong> ${esc(c.quality || "Subject to Lab QC Testing")}</p>
-            <p><strong>अटी व शर्ती (Terms):</strong> Germination व GOT तपासणी पास झाल्यानंतर पेमेंट 90–95 दिवसांत जमा केले जाईल.</p>
+            <p><strong>Payment Terms:</strong> Payment will be credited to the bank account only after passing Germination and GOT tests.</p>
           </div>
 
           <div class="grid grid-cols-2 gap-8 pt-8 text-center text-[11px]">
@@ -6108,21 +6205,20 @@
       const amt = Math.round((parseFloat(c.rate) || 0) * (parseFloat(c.qty) || 0));
       const lines = [
         `*${activeCompany || "Kamaksha Agro Services"}*`,
-        `✅ *सीड कलेक्शन पावती (Seed Collection Receipt)*`,
-        `━━━━━━━━━━━━━━`,
-        `दिनांक: ${c.recvDate || "-"}`,
-        `शेतकरी: ${c.grower || "-"}`,
-        c.village ? `गाव: ${c.village}` : "",
-        `पीक: ${c.crop || "-"} | व्हरायटी: ${c.variety || "-"}`,
-        c.lotNo ? `लॉट क्र.: ${c.lotNo}` : "",
-        c.batch ? `बॅच: ${c.batch}` : "",
-        `बॅग: ${c.bags || "-"} | वजन: ${c.weight || "-"} | क्वांटिटी: ${c.qty || "-"}`,
-        c.moisture ? `ओलावा (Moisture): ${c.moisture}%` : "",
-        c.quality ? `क्वालिटी: ${c.quality}` : "",
-        `दर: ₹${c.rate || "0"} | अंदाजित रक्कम: ₹${amt.toLocaleString("en-IN")}`,
-        `━━━━━━━━━━━━━━`,
-        `टीप: Germination व GOT टेस्ट पास झाल्यानंतर पेमेंट 90-95 दिवसांत जमा केले जाईल.`,
-        `धन्यवाद! 🙏`
+        `*SEED COLLECTION RECEIPT*`,
+        `------------------------------`,
+        `Date: ${c.recvDate || "-"}`,
+        `Grower: ${c.grower || "-"}`,
+        c.village ? `Village: ${c.village}` : "",
+        `Crop: ${c.crop || "-"} | Variety: ${c.variety || "-"}`,
+        c.lotNo ? `Lot No.: ${c.lotNo}` : "",
+        c.batch ? `Batch: ${c.batch}` : "",
+        `Bags: ${c.bags || "-"} | Approx. Weight / Unprocessed Qty: ${c.weight || "-"} | Total Qty: ${c.qty || "-"}`,
+        c.moisture ? `Moisture: ${c.moisture}%` : "",
+        c.quality ? `Quality: ${c.quality}` : "",
+        `Rate: Rs. ${c.rate || "0"} | Approx. Amount: Rs. ${amt.toLocaleString("en-IN")}`,
+        `------------------------------`,
+        `Payment Terms: Payment will be credited to the bank account only after passing Germination and GOT tests.`
       ].filter(Boolean).join("\n");
       const url = mob
         ? `https://wa.me/${mob}?text=${encodeURIComponent(lines)}`
@@ -6489,6 +6585,7 @@
               <td class="px-3 py-2.5 text-right">₹${Math.round(sub).toLocaleString("en-IN")}</td>
               <td class="px-3 py-2.5 text-right bg-emerald-50/50 font-bold text-emerald-800">₹${Math.round(gTotal).toLocaleString("en-IN")}</td>
               <td class="px-3 py-2.5 text-right sticky right-0 bg-white border-l border-slate-100">
+                <button data-sdwa-id="${esc(r.id)}" class="sdwa-btn text-xs font-semibold text-[#128C7E] hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">WA</button>
                 <button data-sdprint-id="${esc(r.id)}" class="sdprint-btn text-xs font-semibold text-sky-700 hover:text-sky-900 px-2 py-1 rounded hover:bg-sky-50">Print</button>
                 <button data-sdedit-id="${esc(r.id)}" class="sdedit-btn text-xs font-semibold text-emerald-700 hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">Edit</button>
                 <button data-sddel-id="${esc(r.id)}" class="sddel-btn text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50">Delete</button>
@@ -6497,6 +6594,7 @@
           `;
         }).join("");
 
+        tbody.querySelectorAll(".sdwa-btn").forEach(btn => btn.addEventListener("click", () => window.shareSeedDispWhatsApp && window.shareSeedDispWhatsApp(btn.dataset.sdwaId)));
         tbody.querySelectorAll(".sdprint-btn").forEach(btn => btn.addEventListener("click", () => openPrintInvoice(btn.dataset.sdprintId)));
         tbody.querySelectorAll(".sdedit-btn").forEach(btn => btn.addEventListener("click", () => openEditSeedDispModal(btn.dataset.sdeditId)));
         tbody.querySelectorAll(".sddel-btn").forEach(btn => btn.addEventListener("click", () => openDeleteSeedDispModal(btn.dataset.sddelId)));
@@ -7293,6 +7391,7 @@
               <td class="px-3 py-2.5 text-right bg-sky-50/40">${fmtNum(sum("malePP"))}</td>
               <td class="px-3 py-2.5 text-right bg-pink-50/40">${fmtNum(sum("femalePP"))}</td>
               <td class="px-3 py-2.5 text-right sticky right-0 bg-white border-l border-slate-100">
+                <button data-tvwa-id="${esc(v.id)}" class="tvwa-btn text-xs font-semibold text-[#128C7E] hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">WA</button>
                 <button data-tvprint-id="${esc(v.id)}" class="tvprint-btn text-xs font-semibold text-sky-700 hover:text-sky-900 px-2 py-1 rounded hover:bg-sky-50">Print</button>
                 <button data-tvedit-id="${esc(v.id)}" class="tvedit-btn text-xs font-semibold text-emerald-700 hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">Edit</button>
                 <button data-tvdel-id="${esc(v.id)}" class="tvdel-btn text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50">Delete</button>
@@ -7300,6 +7399,7 @@
             </tr>
           `;
         }).join("");
+        tbody.querySelectorAll(".tvwa-btn").forEach(btn => btn.addEventListener("click", () => window.shareTvWhatsApp && window.shareTvWhatsApp(btn.dataset.tvwaId)));
         tbody.querySelectorAll(".tvprint-btn").forEach(btn => btn.addEventListener("click", () => openPrintVoucher(btn.dataset.tvprintId)));
         tbody.querySelectorAll(".tvedit-btn").forEach(btn => btn.addEventListener("click", () => openEditTvModal(btn.dataset.tveditId)));
         tbody.querySelectorAll(".tvdel-btn").forEach(btn => btn.addEventListener("click", () => openDeleteTvModal(btn.dataset.tvdelId)));
@@ -7586,6 +7686,7 @@
               <td class="px-3 py-2.5 text-right bg-sky-50/40">${sum("malePP") ? fmtNum(sum("malePP")) : "-"}</td>
               <td class="px-3 py-2.5 text-right bg-pink-50/40">${sum("femalePP") ? fmtNum(sum("femalePP")) : "-"}</td>
               <td class="px-3 py-2.5 text-right sticky right-0 bg-white border-l border-slate-100">
+                <button data-sdlwa-id="${esc(d.id)}" class="sdlwa-btn text-xs font-semibold text-[#128C7E] hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">WA</button>
                 <button data-sdlprint-id="${esc(d.id)}" class="sdlprint-btn text-xs font-semibold text-sky-700 hover:text-sky-900 px-2 py-1 rounded hover:bg-sky-50">Print</button>
                 <button data-sdledit-id="${esc(d.id)}" class="sdledit-btn text-xs font-semibold text-emerald-700 hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">Edit</button>
                 <button data-sdldel-id="${esc(d.id)}" class="sdldel-btn text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50">Delete</button>
@@ -7593,6 +7694,7 @@
             </tr>
           `;
         }).join("");
+        tbody.querySelectorAll(".sdlwa-btn").forEach(btn => btn.addEventListener("click", () => window.shareSdlWhatsApp && window.shareSdlWhatsApp(btn.dataset.sdlwaId)));
         tbody.querySelectorAll(".sdlprint-btn").forEach(btn => btn.addEventListener("click", () => openPrintSdl(btn.dataset.sdlprintId)));
         tbody.querySelectorAll(".sdledit-btn").forEach(btn => btn.addEventListener("click", () => openEditSdlModal(btn.dataset.sdleditId)));
         tbody.querySelectorAll(".sdldel-btn").forEach(btn => btn.addEventListener("click", () => openDeleteSdlModal(btn.dataset.sdldelId)));
@@ -7916,6 +8018,7 @@
               <td class="px-3 py-2.5">${summary ? esc(summary) : "-"}</td>
               <td class="px-3 py-2.5 text-right bg-amber-50/40 font-bold text-slate-900">₹ ${fmtNum(tot)}</td>
               <td class="px-3 py-2.5 text-right sticky right-0 bg-white border-l border-slate-100">
+                <button data-expwa-id="${esc(v.id)}" class="expwa-btn text-xs font-semibold text-[#128C7E] hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">WA</button>
                 <button data-expprint-id="${esc(v.id)}" class="expprint-btn text-xs font-semibold text-sky-700 hover:text-sky-900 px-2 py-1 rounded hover:bg-sky-50">Print</button>
                 <button data-expedit-id="${esc(v.id)}" class="expedit-btn text-xs font-semibold text-emerald-700 hover:text-emerald-900 px-2 py-1 rounded hover:bg-emerald-50">Edit</button>
                 <button data-expdel-id="${esc(v.id)}" class="expdel-btn text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50">Delete</button>
@@ -7923,6 +8026,7 @@
             </tr>
           `;
         }).join("");
+        tbody.querySelectorAll(".expwa-btn").forEach(btn => btn.addEventListener("click", () => window.shareExpWhatsApp && window.shareExpWhatsApp(btn.dataset.expwaId)));
         tbody.querySelectorAll(".expprint-btn").forEach(btn => btn.addEventListener("click", () => openPrintExp(btn.dataset.expprintId)));
         tbody.querySelectorAll(".expedit-btn").forEach(btn => btn.addEventListener("click", () => openEditExpModal(btn.dataset.expeditId)));
         tbody.querySelectorAll(".expdel-btn").forEach(btn => btn.addEventListener("click", () => openDeleteExpModal(btn.dataset.expdelId)));
@@ -9587,7 +9691,7 @@ function dailyRefreshAllCompanyExcel() {
         STORAGE_KEY, OFFICE_KEY, NURSERY_KEY, DISPATCH_KEY,
         ITEM_STOCK_KEY, ITEM_DISPATCH_KEY, COLLECTION_KEY,
         VAR_RATE_KEY, SEED_DISP_KEY, ADV_KEY, TV_KEY,
-        SDL_KEY, EXP_KEY, PAY_KEY, VISITS_KEY, ATTEND_KEY, ROUTE_LOG_KEY, CHAT_KEY, STAFF_ACCESS_KEY, "kamaksha_other_work_v1"
+        SDL_KEY, EXP_KEY, PAY_KEY, VISITS_KEY, ATTEND_KEY, ROUTE_LOG_KEY, CHAT_KEY, STAFF_ACCESS_KEY, "kamaksha_other_work_v1", "kamaksha_deleted_ids_v1", "kamaksha_completed_records_v1"
       ];
       const store = {};
       companiesList.forEach(co => {
@@ -12197,11 +12301,15 @@ function dailyRefreshAllCompanyExcel() {
       const totRev = list.reduce((a, x) => a + x.rev, 0);
       const totPaid = list.reduce((a, x) => a + x.paid, 0);
       const totExp = (expRows || []).reduce((a, e) => a + (e.items || []).reduce((s, i) => s + (parseFloat(i.amount) || 0), 0), 0);
-      const netProfit = totRev - totPaid - totExp;
+      const totSdlCharge = (typeof sdlRows !== "undefined" ? sdlRows : []).reduce((a, d) => a + (parseFloat(d.charge) || 0), 0);
+      const totTvCharge = (typeof tvRows !== "undefined" ? tvRows : []).reduce((a, v) => a + (v.items || []).reduce((s, i) => s + (parseFloat(i.amount) || parseFloat(i.charge) || 0), 0), 0);
+      const totTransport = totSdlCharge + totTvCharge;
+      const netProfit = totRev - totPaid - totExp - totTransport;
 
       document.getElementById("pnlKpiGrid").innerHTML = `
         <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><div class="text-[10px] font-semibold text-sky-700">Total Sales Revenue</div><div class="text-lg font-extrabold text-sky-900">₹ ${fmtNum(totRev)}</div></div>
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[10px] font-semibold text-amber-700">Grower Payments</div><div class="text-lg font-extrabold text-amber-900">₹ ${fmtNum(totPaid)}</div></div>
+        <div class="p-3 rounded-xl bg-orange-50 border border-orange-200"><div class="text-[10px] font-semibold text-orange-800">Seedling Transport (भाडे)</div><div class="text-lg font-extrabold text-orange-950">₹ ${fmtNum(totTransport)}</div></div>
         <div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10px] font-semibold text-rose-700">Other Expenses</div><div class="text-lg font-extrabold text-rose-900">₹ ${fmtNum(totExp)}</div></div>
         <div class="p-3 rounded-xl ${netProfit >= 0 ? "bg-emerald-100 border-emerald-300" : "bg-rose-100 border-rose-300"} border"><div class="text-[10px] font-semibold ${netProfit >= 0 ? "text-emerald-800" : "text-rose-800"}">Net Profit / Loss</div><div class="text-lg font-extrabold ${netProfit >= 0 ? "text-emerald-950" : "text-rose-950"}">₹ ${fmtNum(netProfit)}</div></div>`;
 
@@ -13041,16 +13149,27 @@ function dailyRefreshAllCompanyExcel() {
       pmWatchId = null;
     }
 
+    let pmRejectedWeakToastShown = false;
     function applyLiveGpsPos(pos, forceCenter) {
       const lat = pos.coords.latitude;
       const lng = pos.coords.longitude;
       const acc = pos.coords.accuracy || 0;
+      // Reject wildly inaccurate laptop/ISP IP-based locations (> 1000m, e.g. Pune ±328km!)
+      if (acc > 1000) {
+        if (forceCenter || !pmRejectedWeakToastShown) {
+          pmRejectedWeakToastShown = true;
+          const km = (acc / 1000).toFixed(acc >= 10000 ? 0 : 1);
+          showAppToast(`⚠️ चुकीचे/कमकुवत लोकेशन (±${km} km) नाकारले — लॅपटॉपवर GPS नसते. वर गाव शोधा किंवा मोबाईल वापरा!`);
+        }
+        return false;
+      }
       pmGps = { lat, lng, accuracy: acc };
       if (pmMap && (forceCenter || !pmHasAutoCenteredLive)) {
-        pmMap.setView([lat, lng], 20);
+        pmMap.setView([lat, lng], acc <= 50 ? 20 : 17);
         pmHasAutoCenteredLive = true;
       }
       redrawPmShapes();
+      return true;
     }
 
     function startPmLiveGps(forceCenterFirst) {
@@ -13164,7 +13283,7 @@ function dailyRefreshAllCompanyExcel() {
       document.getElementById("plotMapModal").classList.remove("hidden");
       setTimeout(() => {
         if (!pmMap) {
-          const defCenter = pmGps ? [pmGps.lat, pmGps.lng] : (pmPoints.length ? pmPoints[0] : [20.27115, 76.14063]);
+          const defCenter = pmGps ? [pmGps.lat, pmGps.lng] : (pmPoints.length ? pmPoints[0] : [20.0186, 76.0531]);
           pmMap = L.map("leafletPlotMap", { maxZoom: 22 }).setView(defCenter, pmGps || pmPoints.length ? 19 : 14);
           window.pmGoogleHybridLayer = L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
             maxZoom: 22, maxNativeZoom: 21, attribution: "Google Satellite"
@@ -13215,7 +13334,10 @@ function dailyRefreshAllCompanyExcel() {
       showAppToast("Live GPS लोकेशन शोधत आहे...");
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          applyLiveGpsPos(pos, true);
+          const accepted = applyLiveGpsPos(pos, true);
+          if (!accepted) {
+            return;
+          }
           if (addAsCorner) pmPoints.push([pos.coords.latitude, pos.coords.longitude]);
           redrawPmShapes();
           startPmLiveGps(false);
@@ -13699,7 +13821,7 @@ function dailyRefreshAllCompanyExcel() {
 
   
     
-    // ========== PERMANENT GOOGLE APPS SCRIPT AUTO-SAVE + LIVE MULTI-DEVICE AUTO-SYNC ==========
+    // ========== v45: SAFE NON-DESTRUCTIVE MULTI-DEVICE MERGE SYNC (ZERO DATA LOSS) ==========
     (function(){
       const PERMANENT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbwwhxsPWYJeXjw0eLS3OmbtOJJxoZfq2G4QWP4I4k-Wn4MxPFw5vN-Y1p8wuaayBoECpw/exec";
       const LAST_SAVED_AT_KEY = "kamaksha_cloud_saved_at_v1";
@@ -13708,6 +13830,7 @@ function dailyRefreshAllCompanyExcel() {
       const textEl = document.getElementById("permCloudText");
       let autoSaveTimer = null;
       let isBusy = false;
+      let localDirty = false;
 
       // Permanently ensure URL & auto-sync are always configured on any device
       try {
@@ -13735,31 +13858,159 @@ function dailyRefreshAllCompanyExcel() {
         return openModals.length > 0;
       }
 
-      function countLocalRecords() {
-        let total = 0;
-        try {
-          if (typeof rows !== "undefined" && Array.isArray(rows)) total += rows.length;
-          if (typeof fieldVisits !== "undefined" && Array.isArray(fieldVisits)) total += fieldVisits.length;
-          if (typeof nurseryRows !== "undefined" && Array.isArray(nurseryRows)) total += nurseryRows.length;
-          if (typeof collectionRows !== "undefined" && Array.isArray(collectionRows)) total += collectionRows.length;
-          if (typeof payRows !== "undefined" && Array.isArray(payRows)) total += payRows.length;
-          if (typeof advRows !== "undefined" && Array.isArray(advRows)) total += advRows.length;
-        } catch (e) {}
-        return total;
+      function recordKey(item, idx) {
+        if (!item || typeof item !== "object") return "val:" + JSON.stringify(item);
+        if (item.id !== undefined && item.id !== null && String(item.id).trim() !== "") return "id:" + String(item.id);
+        if (item.ts && item.staff) return "rt:" + item.staff + ":" + item.ts;
+        if (item.timestamp && item.sender) return "ch:" + item.sender + ":" + item.timestamp;
+        if (item.date && item.staffName && item.type) return "at:" + item.staffName + ":" + item.date + ":" + item.type;
+        if (item.name && item.role) return "sa:" + String(item.name).toLowerCase() + ":" + item.role;
+        return "h:" + JSON.stringify(item).slice(0, 120) + ":" + idx;
       }
 
-      function countCloudRecords(store) {
+      function recordTimestamp(item) {
+        if (!item || typeof item !== "object") return "";
+        return String(item.updatedAt || item.submittedAt || item.savedAt || item.timestamp || item.ts || "");
+      }
+
+      function getDeletedSetFromStores(cloudStore, localStore) {
+        const set = new Set();
+        [cloudStore, localStore].forEach(st => {
+          if (!st || typeof st !== "object") return;
+          Object.keys(st).forEach(k => {
+            if (k.endsWith("kamaksha_deleted_ids_v1")) {
+              try {
+                const arr = typeof st[k] === "string" ? JSON.parse(st[k]) : st[k];
+                if (Array.isArray(arr)) arr.forEach(x => { if (x) set.add(String(x)); });
+              } catch(e) {}
+            }
+          });
+        });
+        return set;
+      }
+
+      function mergeArrayRecords(cloudArr, localArr, preferLocalOnTie, deletedSet) {
+        const map = new Map();
+        const order = [];
+        // 1. Seed with ALL non-deleted cloud records first
+        (Array.isArray(cloudArr) ? cloudArr : []).forEach((item, idx) => {
+          const k = recordKey(item, idx);
+          if (deletedSet && (deletedSet.has(k) || (item && item.id && deletedSet.has(String(item.id))))) return;
+          if (!map.has(k)) order.push(k);
+          map.set(k, item);
+        });
+        // 2. Merge non-deleted local records on top without deleting cloud-only records
+        (Array.isArray(localArr) ? localArr : []).forEach((item, idx) => {
+          const k = recordKey(item, idx);
+          if (deletedSet && (deletedSet.has(k) || (item && item.id && deletedSet.has(String(item.id))))) return;
+          if (!map.has(k)) {
+            order.push(k);
+            map.set(k, item);
+          } else {
+            const cItem = map.get(k);
+            const cTs = recordTimestamp(cItem);
+            const lTs = recordTimestamp(item);
+            if (lTs && cTs) {
+              if (lTs > cTs || (lTs === cTs && preferLocalOnTie)) map.set(k, item);
+            } else if (preferLocalOnTie) {
+              map.set(k, item);
+            }
+          }
+        });
+        return order.map(k => map.get(k));
+      }
+
+      function countStoreRecords(store) {
         let total = 0;
         if (!store || typeof store !== "object") return 0;
         Object.keys(store).forEach(k => {
-          if (/grower|visit|nursery|collection|pay|adv/i.test(k)) {
-            try {
-              const arr = JSON.parse(store[k]);
-              if (Array.isArray(arr)) total += arr.length;
-            } catch (e) {}
-          }
+          try {
+            const val = typeof store[k] === "string" ? JSON.parse(store[k]) : store[k];
+            if (Array.isArray(val)) total += val.length;
+          } catch (e) {}
         });
         return total;
+      }
+
+      function mergeStores(cloudStore, localStore, preferLocalOnTie) {
+        const merged = {};
+        const deletedSet = getDeletedSetFromStores(cloudStore, localStore);
+        const allKeys = new Set([
+          ...Object.keys(cloudStore || {}),
+          ...Object.keys(localStore || {})
+        ]);
+        let changedLocal = false;
+
+        allKeys.forEach(k => {
+          const cRaw = cloudStore ? cloudStore[k] : undefined;
+          const lRaw = localStore ? localStore[k] : undefined;
+          const cStr = cRaw === undefined || cRaw === null ? null : (typeof cRaw === "string" ? cRaw : JSON.stringify(cRaw));
+          const lStr = lRaw === undefined || lRaw === null ? null : (typeof lRaw === "string" ? lRaw : JSON.stringify(lRaw));
+
+          if (cStr !== null && lStr === null) {
+            try {
+              const cVal = JSON.parse(cStr);
+              if (Array.isArray(cVal) && !k.endsWith("kamaksha_deleted_ids_v1") && deletedSet.size > 0) {
+                merged[k] = JSON.stringify(mergeArrayRecords(cVal, [], false, deletedSet));
+              } else {
+                merged[k] = cStr;
+              }
+            } catch(e) { merged[k] = cStr; }
+            changedLocal = true;
+            return;
+          }
+          if (lStr !== null && cStr === null) {
+            merged[k] = lStr;
+            return;
+          }
+          if (cStr === lStr) {
+            merged[k] = lStr;
+            return;
+          }
+
+          // Try JSON array smart merge
+          try {
+            const cVal = JSON.parse(cStr);
+            const lVal = JSON.parse(lStr);
+            if (Array.isArray(cVal) && Array.isArray(lVal)) {
+              const outArr = k.endsWith('kamaksha_deleted_ids_v1') ? Array.from(deletedSet).slice(-1500) : mergeArrayRecords(cVal, lVal, preferLocalOnTie, deletedSet);
+              const outStr = JSON.stringify(outArr);
+              merged[k] = outStr;
+              if (outStr !== lStr) changedLocal = true;
+              return;
+            }
+          } catch (e) {}
+
+          // Non-array fallback: keep local if dirty/preferLocalOnTie, otherwise cloud
+          merged[k] = preferLocalOnTie ? lStr : cStr;
+          if (!preferLocalOnTie && cStr !== lStr) changedLocal = true;
+        });
+
+        return { merged, changedLocal };
+      }
+
+      async function fetchCloudSnapshot() {
+        const res = await fetch(PERMANENT_CLOUD_URL + (PERMANENT_CLOUD_URL.includes("?") ? "&" : "?") + "action=restore&ts=" + Date.now(), {
+          method: "GET"
+        });
+        const json = await res.json().catch(() => null);
+        const store = json && (json.store || (json.data && json.data.store));
+        return {
+          ok: res.ok && json !== null,
+          store: (store && typeof store === "object") ? store : null,
+          savedAt: (json && json.savedAt) ? String(json.savedAt) : ""
+        };
+      }
+
+      function applyStoreToLocalStorage(store) {
+        if (!store || typeof store !== "object") return;
+        Object.keys(store).forEach(k => {
+          try {
+            if (store[k] !== null && store[k] !== undefined) {
+              localStorage.setItem(k, typeof store[k] === "string" ? store[k] : JSON.stringify(store[k]));
+            }
+          } catch (e) {}
+        });
       }
 
       async function autoSaveToPermanentCloud() {
@@ -13768,22 +14019,56 @@ function dailyRefreshAllCompanyExcel() {
         isBusy = true;
         clearTimeout(autoSaveTimer);
         autoSaveTimer = null;
-        setPill("busy", "Saving...");
+        setPill("busy", "Merging...");
         try {
-          const payload = buildFullBackupPayload();
+          const localPayload = buildFullBackupPayload();
+          const localStore = localPayload.store || {};
+          const localTotal = countStoreRecords(localStore);
+
+          // CRITICAL v45 SAFETY: Always PULL & MERGE cloud BEFORE pushing,
+          // so a phone with stale/empty data NEVER wipes other staff or admin data!
+          const cloud = await fetchCloudSnapshot().catch(() => ({ ok: false, store: null, savedAt: "" }));
+          if (!cloud.ok && localTotal === 0) {
+            // Never overwrite cloud with empty local store when cloud fetch failed!
+            setPill("err", "Sync Retry");
+            return;
+          }
+
+          let finalStore = localStore;
+          if (cloud.ok && cloud.store) {
+            const m = mergeStores(cloud.store, localStore, true);
+            finalStore = m.merged;
+            if (m.changedLocal) {
+              applyStoreToLocalStorage(finalStore);
+            }
+          }
+
+          // Re-check: never push 0 records over a non-empty cloud store
+          const cloudTotal = cloud.store ? countStoreRecords(cloud.store) : 0;
+          const finalTotal = countStoreRecords(finalStore);
+          if (cloudTotal > 0 && finalTotal === 0) {
+            setPill("err", "Protected");
+            return;
+          }
+
           const savedAt = new Date().toISOString();
-          payload.app = "Kamaksha Agro Services ERP";
-          payload.permanentAuto = true;
-          payload.savedAt = savedAt;
+          localPayload.store = finalStore;
+          localPayload.app = "Kamaksha Agro Services ERP";
+          localPayload.permanentAuto = true;
+          localPayload.savedAt = savedAt;
+          localPayload.version = "v45";
+
+          setPill("busy", "Saving...");
           const res = await fetch(PERMANENT_CLOUD_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(localPayload)
           });
           if (res.ok) {
+            localDirty = false;
             localStorage.setItem(CLOUD_LAST_KEY, new Date().toLocaleString());
             localStorage.setItem(LAST_SAVED_AT_KEY, savedAt);
-            setPill("ok", "Auto-Saved");
+            setPill("ok", "Synced ✓");
           } else {
             setPill("err", "Retry");
           }
@@ -13797,46 +14082,41 @@ function dailyRefreshAllCompanyExcel() {
       async function autoLoadFromPermanentCloud(forceReload) {
         if (!navigator.onLine) { setPill("err", "Offline"); return; }
         if (isBusy || autoSaveTimer) return;
+        isBusy = true;
         setPill("busy", "Syncing...");
         try {
-          const res = await fetch(PERMANENT_CLOUD_URL + (PERMANENT_CLOUD_URL.includes("?") ? "&" : "?") + "action=restore&ts=" + Date.now(), {
-            method: "GET"
-          });
-          const json = await res.json().catch(() => null);
-          const store = json && (json.store || (json.data && json.data.store));
-          const cloudSavedAt = (json && json.savedAt) ? String(json.savedAt) : "";
-          const localSavedAt = localStorage.getItem(LAST_SAVED_AT_KEY) || "";
-          if (store && typeof store === "object") {
-            const localCount = countLocalRecords();
-            const cloudCount = countCloudRecords(store);
-            const cloudIsNewer = Boolean(cloudSavedAt && (!localSavedAt || cloudSavedAt > localSavedAt));
-            if (cloudCount > 0 && (localCount === 0 || cloudIsNewer || forceReload)) {
-              // Apply latest cloud snapshot to all devices automatically
-              Object.keys(store).forEach(k => {
-                try {
-                  if (store[k] !== null && store[k] !== undefined) {
-                    localStorage.setItem(k, typeof store[k] === "string" ? store[k] : JSON.stringify(store[k]));
-                  }
-                } catch (e) {}
-              });
-              if (cloudSavedAt) localStorage.setItem(LAST_SAVED_AT_KEY, cloudSavedAt);
-              setPill("ok", "Updated!");
-              // Refresh UI cleanly only if no form/modal is currently open (prevents interrupting typing)
+          const cloud = await fetchCloudSnapshot();
+          if (cloud.ok && cloud.store) {
+            const localPayload = buildFullBackupPayload();
+            const localStore = localPayload.store || {};
+            const m = mergeStores(cloud.store, localStore, localDirty);
+            const cloudTotal = countStoreRecords(cloud.store);
+            const localTotal = countStoreRecords(localStore);
+            const mergedTotal = countStoreRecords(m.merged);
+
+            if (m.changedLocal || (forceReload && cloudTotal > 0)) {
+              applyStoreToLocalStorage(m.merged);
+              if (cloud.savedAt) localStorage.setItem(LAST_SAVED_AT_KEY, cloud.savedAt);
+              setPill("ok", mergedTotal > localTotal ? `+${mergedTotal - localTotal} Updated` : "Updated ✓");
               if (!isAnyModalOpen()) {
                 setTimeout(() => location.reload(), 300);
               }
               return;
             }
+            if (cloud.savedAt) localStorage.setItem(LAST_SAVED_AT_KEY, cloud.savedAt);
           }
           setPill("ok", "Live Sync");
         } catch (e) {
           setPill("err", "Offline");
+        } finally {
+          isBusy = false;
         }
       }
 
       window.scheduleGoogleAutoBackup = function() {
+        localDirty = true;
         clearTimeout(autoSaveTimer);
-        autoSaveTimer = setTimeout(autoSaveToPermanentCloud, 2500);
+        autoSaveTimer = setTimeout(autoSaveToPermanentCloud, 2000);
       };
 
       const origSched = typeof scheduleCloudAutoSync === "function" ? scheduleCloudAutoSync : null;
@@ -13849,7 +14129,7 @@ function dailyRefreshAllCompanyExcel() {
 
       // Auto-sync whenever phone comes back online
       window.addEventListener("online", () => {
-        if (autoSaveTimer) autoSaveToPermanentCloud();
+        if (localDirty || autoSaveTimer) autoSaveToPermanentCloud();
         else autoLoadFromPermanentCloud(false);
       });
 
@@ -13860,20 +14140,22 @@ function dailyRefreshAllCompanyExcel() {
         }
       });
 
-      // Periodic silent check every 2 minutes while app is open
+      // Fast periodic silent sync every 30 seconds while app is open (so Admin sees Staff data near-live!)
       setInterval(() => {
         if (document.visibilityState === "visible") {
-          autoLoadFromPermanentCloud(false);
+          if (localDirty) autoSaveToPermanentCloud();
+          else autoLoadFromPermanentCloud(false);
         }
-      }, 120000);
+      }, 30000);
 
-      // Tap pill anytime for immediate push+pull sync
+      // Tap pill anytime for immediate safe PULL -> MERGE -> PUSH sync
       pill?.addEventListener("click", async () => {
-        await autoSaveToPermanentCloud();
+        if (localDirty) await autoSaveToPermanentCloud();
+        else await autoLoadFromPermanentCloud(true);
       });
 
-      // Auto-load latest cloud data immediately on app startup
-      setTimeout(() => autoLoadFromPermanentCloud(false), 700);
+      // Auto-load & merge latest cloud data immediately on app startup
+      setTimeout(() => autoLoadFromPermanentCloud(false), 600);
     })();
   
     // ========== FIRST-TIME LOGIN GATE (OWNER / STAFF PIN — CLOUD-FIRST SAFE) ==========
@@ -14642,14 +14924,19 @@ function dailyRefreshAllCompanyExcel() {
       const OTHER_WORK_KEY = "kamaksha_other_work_v1";
 
       function getCurrentUserRole() {
-        const u = (typeof loadActiveUser === "function") ? loadActiveUser() : { type: "owner", name: "Admin" };
-        if (!u || u.type === "owner") return { role: "admin", name: "Admin" };
+        const u = (typeof loadActiveUser === "function") ? loadActiveUser() : null;
+        if (!u) return { role: "staff", name: "User" };
+        if (String(u.type || "").toLowerCase() === "owner" || String(u.id || "").toLowerCase() === "owner") {
+          return { role: "admin", name: u.name || "Admin" };
+        }
         const cfg = (typeof loadAccessConfig === "function") ? loadAccessConfig() : { staff: [] };
         const rec = (cfg.staff || []).find(s => String(s.id) === String(u.id));
         const rStr = String((rec && rec.role) || u.role || "Staff").toLowerCase();
+        if (rStr.includes("admin") || rStr.includes("owner")) return { role: "admin", name: u.name || "Admin" };
         if (rStr.includes("manager")) return { role: "manager", name: u.name || "Manager" };
         return { role: "staff", name: u.name || "Staff" };
       }
+      window.getCurrentUserRole = getCurrentUserRole;
       function isAdminOrManager() {
         const info = getCurrentUserRole();
         return info.role === "admin" || info.role === "manager";
@@ -15120,6 +15407,1748 @@ function dailyRefreshAllCompanyExcel() {
         applyViewMode(autoMode, false);
       }
       window.setKamakshaViewMode = (m) => applyViewMode(m === "desktop" ? "desktop" : "mobile", true);
+    })();
+  </script>
+
+  <script>
+    // ========== v44: PLOT MAP VILLAGE / COORDINATE SEARCH (FIX LAPTOP ISP LOCATION) ==========
+    (function(){
+      const inp = document.getElementById("pmPlaceSearchInput");
+      const btn = document.getElementById("pmPlaceSearchBtn");
+      if (!inp || !btn) return;
+
+      async function doPlaceSearch() {
+        const q = (inp.value || "").trim();
+        if (!q) {
+          if (typeof showAppToast === "function") showAppToast("गाव/शहराचे नाव किंवा Lat,Lng टाका!");
+          return;
+        }
+        // Check if user pasted Google Maps URL or direct coordinates like "20.0186, 76.0531"
+        const coordMatch = q.match(/(-?\d{1,2}\.\d{3,})\s*[,\s]\s*(-?\d{1,3}\.\d{3,})/);
+        if (coordMatch) {
+          const lat = parseFloat(coordMatch[1]);
+          const lng = parseFloat(coordMatch[2]);
+          if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && typeof pmMap !== "undefined" && pmMap) {
+            pmGps = { lat, lng, accuracy: 5 };
+            pmHasAutoCenteredLive = true;
+            pmMap.setView([lat, lng], 19);
+            if (typeof redrawPmShapes === "function") redrawPmShapes();
+            if (typeof showAppToast === "function") showAppToast(`✅ लोकेशन सापडले: ${lat.toFixed(5)}, ${lng.toFixed(5)}`);
+            return;
+          }
+        }
+        btn.disabled = true;
+        btn.textContent = "...";
+        try {
+          const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=" + encodeURIComponent(q + ", Maharashtra");
+          const res = await fetch(url);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            const lat = parseFloat(data[0].lat);
+            const lng = parseFloat(data[0].lon);
+            if (typeof pmMap !== "undefined" && pmMap) {
+              pmHasAutoCenteredLive = true;
+              pmMap.setView([lat, lng], 15);
+              if (typeof showAppToast === "function") showAppToast(`📍 ${(data[0].display_name || q).split(",").slice(0, 2).join(", ")} — आता झूम करून प्लॉटवर टॅप करा!`);
+            }
+          } else {
+            const res2 = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=" + encodeURIComponent(q));
+            const data2 = await res2.json();
+            if (Array.isArray(data2) && data2.length > 0 && typeof pmMap !== "undefined" && pmMap) {
+              pmHasAutoCenteredLive = true;
+              pmMap.setView([parseFloat(data2[0].lat), parseFloat(data2[0].lon)], 15);
+              if (typeof showAppToast === "function") showAppToast(`📍 ${(data2[0].display_name || q).split(",").slice(0, 2).join(", ")} — झूम करून प्लॉटवर टॅप करा!`);
+            } else if (typeof showAppToast === "function") {
+              showAppToast("⚠️ गाव सापडले नाही — स्पेलिंग तपासा किंवा Lat,Lng पेस्ट करा.");
+            }
+          }
+        } catch (err) {
+          if (typeof showAppToast === "function") showAppToast("⚠️ शोधताना अडचण — इंटरनेट तपासा.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "शोधा";
+        }
+      }
+
+      btn.addEventListener("click", doPlaceSearch);
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          doPlaceSearch();
+        }
+      });
+
+      const modalEl = document.getElementById("plotMapModal");
+      if (modalEl) {
+        new MutationObserver(() => {
+          if (!modalEl.classList.contains("hidden")) {
+            if (typeof pmRejectedWeakToastShown !== "undefined") pmRejectedWeakToastShown = false;
+            const sub = (document.getElementById("plotMapSubtitle")?.textContent || "").split("·")[0].trim();
+            if (inp && !inp.value && sub && sub !== "Pin GPS & draw net-house boundary") {
+              inp.placeholder = `🔍 शोधा (उदा. ${sub}) किंवा Lat,Lng पेस्ट करा`;
+            }
+          }
+        }).observe(modalEl, { attributes: true, attributeFilter: ["class"] });
+      }
+    })();
+  </script>
+
+  <!-- v46: Full-Screen Photo Zoom Lightbox Modal (works across ALL modules!) -->
+  <div id="photoZoomModal" class="hidden fixed inset-0 z-[120] bg-black/90 flex flex-col items-center justify-center p-3">
+    <div class="w-full max-w-3xl flex items-center justify-between gap-2 pb-2 text-white">
+      <div id="photoZoomCaption" class="text-xs font-bold truncate text-amber-200"></div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="photoZoomDownload" href="#" download="kamaksha-photo.jpg" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">⬇️ Save</a>
+        <button type="button" id="photoZoomCloseBtn" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold">✕ Close</button>
+      </div>
+    </div>
+    <img id="photoZoomImg" src="" alt="Full photo" class="max-w-full max-h-[82vh] rounded-xl object-contain shadow-2xl border border-white/20" />
+  </div>
+
+  <script>
+    // ========== v46: GLOBAL PHOTO ZOOM LIGHTBOX ==========
+    (function(){
+      const modal = document.getElementById("photoZoomModal");
+      const imgEl = document.getElementById("photoZoomImg");
+      const capEl = document.getElementById("photoZoomCaption");
+      const dlEl = document.getElementById("photoZoomDownload");
+      const closeBtn = document.getElementById("photoZoomCloseBtn");
+
+      window.openPhotoZoom = function(src, caption) {
+        if (!modal || !imgEl || !src) return;
+        imgEl.src = src;
+        if (dlEl) dlEl.href = src;
+        if (capEl) capEl.textContent = caption || "Kamaksha Agro Services — Photo";
+        modal.classList.remove("hidden");
+      };
+      function closeZoom() {
+        if (!modal) return;
+        modal.classList.add("hidden");
+        if (imgEl) imgEl.src = "";
+      }
+      closeBtn?.addEventListener("click", closeZoom);
+      modal?.addEventListener("click", (e) => { if (e.target === modal) closeZoom(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeZoom(); });
+    })();
+
+    // ========== v46: UNIFIED DAILY FIELD ACTIVITY MODULE (REPLACES OTHER WORK) ==========
+    (function(){
+      const btnDA = document.getElementById("tabDailyActivityBtn");
+      const secDA = document.getElementById("sectionDailyActivity");
+      const dateInp = document.getElementById("daDateFilter");
+      const allDatesBtn = document.getElementById("daAllDatesBtn");
+      const staffSel = document.getElementById("daStaffFilter");
+      const typeSel = document.getElementById("daTypeFilter");
+      const refreshBtn = document.getElementById("daRefreshBtn");
+      const bodyEl = document.getElementById("daTimelineBody");
+      const badgeEl = document.getElementById("daCountBadge");
+      const WORK_KEY = "kamaksha_other_work_v1";
+
+      if (!btnDA || !secDA) return;
+
+      function todayIso() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      }
+      if (dateInp && !dateInp.value) dateInp.value = todayIso();
+
+      function escHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      }
+      function safeParse(k) {
+        try {
+          const v = JSON.parse(localStorage.getItem(k) || "[]");
+          return Array.isArray(v) ? v : [];
+        } catch(e) { return []; }
+      }
+      function getUser() {
+        if (typeof getCurrentUserRole === "function") return getCurrentUserRole();
+        try {
+          const g = JSON.parse(localStorage.getItem("kamaksha_gate_authed_v1") || "null");
+          if (g && g.role) return { role: String(g.role).toLowerCase(), name: g.name || "User" };
+        } catch(e) {}
+        return { role: "staff", name: "User" };
+      }
+      function extractDateStr(val) {
+        if (!val) return "";
+        const s = String(val).trim();
+        const iso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+        // Support Indian DD/MM/YYYY format (e.g. "29/12/2026, 23:18:00")
+        const dmy = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (dmy) {
+          const dd = String(dmy[1]).padStart(2, "0");
+          const mm = String(dmy[2]).padStart(2, "0");
+          return `${dmy[3]}-${mm}-${dd}`;
+        }
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          const pad = n => String(n).padStart(2, "0");
+          return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+        }
+        return "";
+      }
+
+      // Open Daily Activity cleanly (hide all other sections & trigger Focus Mode)
+      function openDailyActivity() {
+        document.querySelectorAll('main > section[id^="section"]').forEach(s => s.classList.add("hidden"));
+        secDA.classList.remove("hidden");
+        if (typeof window.enterModuleFocusMode === "function") {
+          window.enterModuleFocusMode("📅 Daily Activity");
+        }
+        renderDailyActivity();
+      }
+      btnDA.addEventListener("click", openDailyActivity);
+      document.querySelectorAll('button[id^="tab"]').forEach(b => {
+        if (b.id !== "tabDailyActivityBtn") {
+          b.addEventListener("click", () => secDA.classList.add("hidden"));
+        }
+      });
+
+      // Collect ALL entries from Work Photos, First Visit, Field Visits, Attendance, Route GPS, Team Chat
+      function gatherAllEvents() {
+        const events = [];
+
+        // 1. Daily Work Photo Updates (reads existing kamaksha_other_work_v1 seamlessly!)
+        safeParse(WORK_KEY).forEach(x => {
+          events.push({
+            type: "work",
+            badge: "📷 Work Photo",
+            badgeCls: "bg-indigo-100 text-indigo-800 border-indigo-200",
+            date: extractDateStr(x.date || x.dateTime),
+            timeLabel: x.dateTime || x.date || "",
+            sortTs: Date.parse(x.dateTime || x.date || "") || 0,
+            staff: x.staff || "Staff",
+            title: x.title || "Work Update",
+            detail: x.remarks || "",
+            lat: x.lat || null,
+            lng: x.lng || null,
+            photos: x.photo ? [x.photo] : []
+          });
+        });
+
+        // 2. Grower / First Visit entries
+        safeParse(typeof scopedKey === "function" ? scopedKey(STORAGE_KEY) : "kamaksha_growers_v1").forEach(g => {
+          if (g.firstVisit && g.firstVisit.completed) {
+            events.push({
+              type: "firstVisit",
+              badge: "⭐ First Visit",
+              badgeCls: "bg-amber-100 text-amber-900 border-amber-300",
+              date: extractDateStr(g.firstVisit.date || g.updatedAt || g.createdAt),
+              timeLabel: g.firstVisit.date || "",
+              sortTs: Date.parse(g.firstVisit.date || g.updatedAt || "") || 0,
+              staff: g.firstVisit.staff || g.staff || "Staff",
+              title: `${g.f4 || "Grower"} · ${g.f3 || ""}`,
+              detail: [g.f5, g.f6, g.firstVisit.quality ? "Quality: " + g.firstVisit.quality : ""].filter(Boolean).join(" | "),
+              lat: g.plotGps?.lat || null,
+              lng: g.plotGps?.lng || null,
+              photos: []
+            });
+          }
+        });
+
+        // 3. Field Visits (with live watermarked photos!)
+        safeParse(typeof scopedKey === "function" ? scopedKey(VISITS_KEY) : "kamaksha_field_visits_v1").forEach(v => {
+          const ph = [];
+          if (Array.isArray(v.photos)) v.photos.forEach(p => { if (p) ph.push(p); });
+          else if (v.photo) ph.push(v.photo);
+          events.push({
+            type: "visit",
+            badge: "📍 Field Visit",
+            badgeCls: "bg-emerald-100 text-emerald-900 border-emerald-200",
+            date: extractDateStr(v.date || v.dateTime || v.ts),
+            timeLabel: v.dateTime || v.date || "",
+            sortTs: Date.parse(v.dateTime || v.date || v.ts || "") || 0,
+            staff: v.staff || v.visitor || "Staff",
+            title: `${v.growerName || v.grower || "Plot Visit"} ${v.village ? "· " + v.village : ""}`,
+            detail: [v.variety, v.remarks || v.note].filter(Boolean).join(" | "),
+            lat: v.lat || v.gps?.lat || null,
+            lng: v.lng || v.gps?.lng || null,
+            photos: ph
+          });
+        });
+
+        // 4. Attendance logs (with Check-In photos!)
+        safeParse(typeof scopedKey === "function" ? scopedKey(ATTEND_KEY) : "kamaksha_attendance_v1").forEach(a => {
+          const ph = [];
+          if (a.photo) ph.push(a.photo);
+          if (a.checkInPhoto) ph.push(a.checkInPhoto);
+          events.push({
+            type: "attend",
+            badge: "🕒 Attendance",
+            badgeCls: "bg-teal-100 text-teal-900 border-teal-200",
+            date: extractDateStr(a.date || a.time || a.ts),
+            timeLabel: [a.date, a.time || a.checkIn || ""].filter(Boolean).join(" "),
+            sortTs: Date.parse((a.date || "") + " " + (a.time || "")) || 0,
+            staff: a.staff || a.staffName || a.name || "Staff",
+            title: `हजेरी: ${a.status || a.type || "Present"}`,
+            detail: a.note || a.remarks || a.village || "",
+            lat: a.lat || a.gps?.lat || null,
+            lng: a.lng || a.gps?.lng || null,
+            photos: ph
+          });
+        });
+
+        // 5. Staff Route GPS points
+        safeParse(typeof scopedKey === "function" ? scopedKey(ROUTE_LOG_KEY) : "kamaksha_staff_route_v1").forEach(r => {
+          events.push({
+            type: "attend",
+            badge: "🗺️ Route GPS",
+            badgeCls: "bg-sky-100 text-sky-900 border-sky-200",
+            date: extractDateStr(r.date || r.ts || r.time),
+            timeLabel: [r.date, r.time || ""].filter(Boolean).join(" "),
+            sortTs: Date.parse(r.ts || ((r.date || "") + " " + (r.time || ""))) || 0,
+            staff: r.staff || r.name || "Staff",
+            title: `Route: ${String(r.type || "GPS").toUpperCase()} ${r.note ? "— " + r.note : ""}`,
+            detail: r.acc ? `GPS Accuracy: ±${Math.round(r.acc)}m` : "",
+            lat: r.lat || null,
+            lng: r.lng || null,
+            photos: r.photo ? [r.photo] : []
+          });
+        });
+
+        // 6. Team Chat updates & photos
+        safeParse(typeof scopedKey === "function" ? scopedKey(CHAT_KEY) : "kamaksha_team_chat_v1").forEach(c => {
+          const ph = c.photo ? [c.photo] : [];
+          events.push({
+            type: "chat",
+            badge: "💬 Team Chat",
+            badgeCls: "bg-purple-100 text-purple-900 border-purple-200",
+            date: extractDateStr(c.timestamp || c.ts || c.date || c.time),
+            timeLabel: c.timestamp || c.time || "",
+            sortTs: Date.parse(c.timestamp || c.ts || "") || 0,
+            staff: c.sender || c.name || "Staff",
+            title: c.urgent ? "🚨 Urgent Chat Message" : "Team Chat Update",
+            detail: c.text || c.message || "",
+            lat: null,
+            lng: null,
+            photos: ph
+          });
+        });
+
+        return events.sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0));
+      }
+
+      function renderDailyActivity() {
+        if (!bodyEl) return;
+        const user = getUser();
+        const isPriv = (user.role === "admin" || user.role === "manager" || user.role === "owner");
+        const all = gatherAllEvents();
+
+        // Role privacy filter: Admin/Manager see everyone; Staff sees own
+        const roleAllowed = isPriv
+          ? all
+          : all.filter(e => String(e.staff || "").toLowerCase() === String(user.name || "").toLowerCase());
+
+        // Refresh staff dropdown options
+        if (staffSel) {
+          const prev = staffSel.value;
+          const names = Array.from(new Set(roleAllowed.map(x => x.staff).filter(Boolean))).sort();
+          staffSel.innerHTML = `<option value="">${isPriv ? "सर्व Manager व Staff" : "माझ्या नोंदी"}</option>` +
+            names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join("");
+          if (names.includes(prev)) staffSel.value = prev;
+        }
+
+        const selDate = dateInp ? dateInp.value : "";
+        const selStaff = staffSel ? staffSel.value : "";
+        const selType = typeSel ? typeSel.value : "all";
+
+        const filtered = roleAllowed.filter(e => {
+          if (selDate && e.date && e.date !== selDate) return false;
+          if (selDate && !e.date) return false;
+          if (selStaff && e.staff !== selStaff) return false;
+          if (selType !== "all" && e.type !== selType) return false;
+          return true;
+        });
+
+        const photoCount = filtered.reduce((acc, e) => acc + (e.photos?.length || 0), 0);
+        const visitCount = filtered.filter(e => e.type === "visit" || e.type === "firstVisit").length;
+        const attCount = filtered.filter(e => e.type === "attend").length;
+
+        if (badgeEl) badgeEl.textContent = `${filtered.length} Updates`;
+        const elT = document.getElementById("daSumTotal"); if (elT) elT.textContent = filtered.length;
+        const elP = document.getElementById("daSumPhotos"); if (elP) elP.textContent = photoCount;
+        const elV = document.getElementById("daSumVisits"); if (elV) elV.textContent = visitCount;
+        const elA = document.getElementById("daSumAttend"); if (elA) elA.textContent = attCount;
+
+        if (!filtered.length) {
+          bodyEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-500 bg-white rounded-xl border border-slate-200">या तारखेसाठी कोणताही डेटा नाही. (सर्व डेटा पाहण्यासाठी <strong>सर्व तारखा</strong> बटण दाबा.)</div>';
+          return;
+        }
+
+        bodyEl.innerHTML = filtered.map(ev => {
+          const mapBtn = (ev.lat && ev.lng)
+            ? `<a href="https://www.google.com/maps?q=${ev.lat},${ev.lng}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold text-[11px] hover:bg-emerald-100">🧭 Google Maps</a>`
+            : "";
+          const photosHtml = (ev.photos && ev.photos.length)
+            ? `<div class="flex flex-wrap gap-2 pt-1.5">${ev.photos.map(src => `<img src="${src}" onclick="window.openPhotoZoom(this.src, '${escHtml(ev.staff + " — " + ev.title).replace(/'/g, "")}')" class="w-20 h-20 rounded-xl object-cover border border-teal-200 cursor-pointer shadow-sm hover:opacity-90" alt="photo" />`).join("")}</div>`
+            : "";
+          return `
+            <div class="p-3 rounded-xl bg-white border border-slate-200 shadow-sm space-y-1 text-xs">
+              <div class="flex flex-wrap items-center gap-2 justify-between">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full border font-extrabold text-[10px] ${ev.badgeCls}">${ev.badge}</span>
+                  <span class="font-extrabold text-[#0f524a]">👤 ${escHtml(ev.staff)}</span>
+                </div>
+                <span class="text-[10px] font-semibold text-slate-500">${escHtml(ev.timeLabel || ev.date)}</span>
+              </div>
+              <div class="font-extrabold text-slate-900">${escHtml(ev.title)}</div>
+              ${ev.detail ? `<div class="text-slate-600 whitespace-pre-wrap">${escHtml(ev.detail)}</div>` : ""}
+              ${photosHtml}
+              ${mapBtn ? `<div class="pt-1">${mapBtn}</div>` : ""}
+            </div>`;
+        }).join("");
+      }
+
+      dateInp?.addEventListener("change", renderDailyActivity);
+      allDatesBtn?.addEventListener("click", () => { if (dateInp) dateInp.value = ""; renderDailyActivity(); });
+      staffSel?.addEventListener("change", renderDailyActivity);
+      typeSel?.addEventListener("change", renderDailyActivity);
+      refreshBtn?.addEventListener("click", renderDailyActivity);
+
+      // ---- Photo Upload with Automatic Watermark (Name + Date/Time + GPS) ----
+      let daPhotoData = "";
+      let daPhotoGps = { lat: null, lng: null };
+      document.getElementById("daPhotoInput")?.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const st = document.getElementById("daPhotoStatus");
+        const prev = document.getElementById("daPhotoPreview");
+        if (st) st.textContent = "प्रोसेसिंग...";
+        const user = getUser();
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 640;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+
+            const drawWatermark = (lat, lng) => {
+              const barH = Math.max(46, Math.round(c.height * 0.09));
+              ctx.fillStyle = "rgba(0,0,0,0.68)";
+              ctx.fillRect(0, c.height - barH, c.width, barH);
+              ctx.fillStyle = "#fde68a";
+              ctx.font = `bold ${Math.max(13, Math.round(c.width * 0.025))}px sans-serif`;
+              const gpsTxt = (lat && lng) ? `GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}` : "Kamaksha Agro Services";
+              ctx.fillText(`👤 ${user.name}  |  ${new Date().toLocaleString()}`, 12, c.height - barH + Math.round(barH * 0.42));
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `${Math.max(12, Math.round(c.width * 0.022))}px sans-serif`;
+              ctx.fillText(gpsTxt, 12, c.height - barH + Math.round(barH * 0.80));
+              daPhotoData = c.toDataURL("image/jpeg", 0.58);
+              if (prev) { prev.src = daPhotoData; prev.classList.remove("hidden"); }
+              if (st) st.textContent = "✅ फोटो तयार (वॉटरमार्कसह)";
+            };
+
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                (p) => { daPhotoGps = { lat: p.coords.latitude, lng: p.coords.longitude }; drawWatermark(p.coords.latitude, p.coords.longitude); },
+                () => drawWatermark(null, null),
+                { enableHighAccuracy: true, timeout: 4500 }
+              );
+            } else {
+              drawWatermark(null, null);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("daPostForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = (document.getElementById("daPostTitle")?.value || "").trim();
+        const remarks = (document.getElementById("daPostNote")?.value || "").trim();
+        if (!title) return;
+        const user = getUser();
+        const arr = safeParse(WORK_KEY);
+        arr.unshift({
+          id: "DA-" + Date.now(),
+          staff: user.name || "Staff",
+          title,
+          remarks,
+          photo: daPhotoData,
+          lat: daPhotoGps.lat,
+          lng: daPhotoGps.lng,
+          date: todayIso(),
+          dateTime: new Date().toLocaleString()
+        });
+        try {
+          localStorage.setItem(WORK_KEY, JSON.stringify(arr.slice(0, 120)));
+        } catch(err) {
+          alert("⚠️ फोन स्टोरेज भरले आहे! काही जुने फोटो/नोंदी डिलीट करून पुन्हा प्रयत्न करा.");
+          return;
+        }
+        if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+        daPhotoData = "";
+        daPhotoGps = { lat: null, lng: null };
+        document.getElementById("daPostForm").reset();
+        const prev = document.getElementById("daPhotoPreview"); if (prev) prev.classList.add("hidden");
+        const st = document.getElementById("daPhotoStatus"); if (st) st.textContent = "फोटो निवडला नाही";
+        renderDailyActivity();
+        if (typeof showAppToast === "function") showAppToast("✅ अपडेट सेव्ह झाले — Admin ला आपोआप दिसेल!");
+      });
+
+      window.renderDailyActivityFeed = renderDailyActivity;
+    })();
+  </script>
+
+  <script>
+    // ========== v48: WHATSAPP SHARE FOR SEEDLING DISPATCH, TRANSPORT & ALL DATA ==========
+    (function(){
+      function openWaText(text, phoneRaw) {
+        const cleanPhone = String(phoneRaw || "").replace(/\D/g, "");
+        const num = cleanPhone.length === 10 ? ("91" + cleanPhone) : cleanPhone;
+        const url = num ? `https://wa.me/${num}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+        window.open(url, "_blank", "noopener");
+      }
+
+      window.shareSdlWhatsApp = function(id) {
+        if (typeof sdlRows === "undefined") return;
+        const d = sdlRows.find(x => String(x.id) === String(id));
+        if (!d) return;
+        const lines = [
+          "*KAMAKSHA AGRO SERVICES*",
+          "*Seedling Dispatch / Transport Slip*",
+          `No: ${d.no || "-"} | Date: ${d.date || "-"}`,
+          d.nursery ? `Nursery: ${d.nursery}` : "",
+          (d.fromLoc || d.toLoc) ? `Route: ${d.fromLoc || "-"} → ${d.toLoc || "-"}` : "",
+          (d.vehicle || d.driver) ? `Vehicle: ${d.vehicle || "-"} | Driver: ${d.driver || "-"}` : "",
+          (d.freight || d.amount || d.chargeStatus) ? `Charges: ₹${d.freight || d.amount || 0} (${d.chargeStatus || "-"})` : ""
+        ];
+        if (Array.isArray(d.items) && d.items.length) {
+          lines.push("", "*Items:*");
+          d.items.forEach((it, idx) => {
+            lines.push(`${idx + 1}. ${it.grower || "-"} (${it.village || "-"}) — ${it.variety || it.crop || "-"} | M:${it.maleTrays || it.male || 0} F:${it.femaleTrays || it.female || 0}`);
+          });
+        }
+        if (d.remarks) lines.push("", `Remarks: ${d.remarks}`);
+        openWaText(lines.filter(Boolean).join("\n"), d.mobile || d.phone || "");
+      };
+
+      window.shareTvWhatsApp = function(id) {
+        if (typeof tvRows === "undefined") return;
+        const v = tvRows.find(x => String(x.id) === String(id));
+        if (!v) return;
+        const lines = [
+          "*KAMAKSHA AGRO SERVICES*",
+          "*Transport Voucher*",
+          `Voucher No: ${v.no || "-"} | Date: ${v.date || "-"}`,
+          v.grower ? `Grower: ${v.grower}${v.village ? " (" + v.village + ")" : ""}` : "",
+          (v.fromLoc || v.toLoc) ? `Route: ${v.fromLoc || "-"} → ${v.toLoc || "-"}` : "",
+          (v.vehicle || v.driver) ? `Vehicle: ${v.vehicle || "-"} | Driver: ${v.driver || "-"}` : "",
+          (v.amount || v.freight || v.total) ? `Amount: ₹${v.amount || v.freight || v.total}` : "",
+          v.remarks ? `Remarks: ${v.remarks}` : ""
+        ];
+        openWaText(lines.filter(Boolean).join("\n"), v.mobile || v.phone || "");
+      };
+
+      document.getElementById("adShareWaBtn")?.addEventListener("click", () => {
+        const body = document.getElementById("adBody");
+        const q = (document.getElementById("adSearchInput")?.value || "").trim();
+        const txt = (body?.innerText || "").replace(/\n{3,}/g, "\n\n").trim();
+        if (!txt || /Type or select a Grower Name/i.test(txt)) {
+          if (typeof showAppToast === "function") showAppToast("प्रथम Grower किंवा Crop शोधा!");
+          return;
+        }
+        const trimmed = txt.length > 2600 ? (txt.slice(0, 2600) + "\n... (अधिक माहिती अ‍ॅपमध्ये पहा)") : txt;
+        const msg = `*KAMAKSHA AGRO SERVICES — All Data Summary*${q ? "\nSearch: " + q : ""}\n\n${trimmed}`;
+        openWaText(msg, "");
+      });
+    })();
+  </script>
+
+  <script>
+    // ========== v49: WHATSAPP SHARE FOR SEED DISPATCH (INVOICE) ==========
+    window.shareSeedDispWhatsApp = function(id) {
+      if (typeof seedDispRows === "undefined") return;
+      const r = seedDispRows.find(x => String(x.id) === String(id));
+      if (!r) return;
+      const lines = [
+        "*KAMAKSHA AGRO SERVICES*",
+        "*Seed Dispatch / Invoice*",
+        `Invoice No: ${r.invNo || r.no || "-"} | Date: ${r.date || "-"}`,
+        (r.party || r.grower || r.buyer) ? `Party/Grower: ${r.party || r.grower || r.buyer}` : "",
+        (r.village || r.city) ? `Place: ${r.village || r.city}` : "",
+        (r.variety || r.crop) ? `Variety: ${r.variety || r.crop}${r.lotNo ? " | Lot: " + r.lotNo : ""}` : "",
+        (r.qty || r.qtyKg) ? `Qty: ${r.qty || r.qtyKg} kg${r.rate ? " | Rate: ₹" + r.rate : ""}` : "",
+        (r.amount || r.total) ? `Total Amount: ₹${r.amount || r.total}` : "",
+        r.remarks ? `Remarks: ${r.remarks}` : ""
+      ];
+      const msg = lines.filter(Boolean).join("\n");
+      const cleanPhone = String(r.mobile || r.phone || "").replace(/\D/g, "");
+      const num = cleanPhone.length === 10 ? ("91" + cleanPhone) : cleanPhone;
+      const url = num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    };
+  </script>
+
+  <script>
+    // ========== v50: UNIVERSAL WHATSAPP SHARE FOR ALL MODULES ==========
+    (function(){
+      const waBtn = document.getElementById("focusShareWaBtn");
+      if (!waBtn) return;
+      waBtn.addEventListener("click", () => {
+        const title = (document.getElementById("focusActiveModuleTitle")?.textContent || "Kamaksha Agro Report").trim();
+        const activeSec = document.querySelector('main > section[id^="section"]:not(.hidden)');
+        if (!activeSec) {
+          if (typeof showAppToast === "function") showAppToast("प्रथम कोणतेही मॉड्यूल उघडा!");
+          return;
+        }
+        // Extract clean readable text from visible rows/content (skip buttons & forms clutter)
+        const lines = [];
+        activeSec.querySelectorAll("table").forEach(tbl => {
+          const headers = Array.from(tbl.querySelectorAll("thead th"))
+            .map(th => th.innerText.replace(/\s+/g, " ").trim())
+            .filter(h => h && !/^(action|actions|edit|delete)$/i.test(h));
+          const rows = Array.from(tbl.querySelectorAll("tbody tr")).slice(0, 20);
+          if (rows.length) {
+            rows.forEach((tr, idx) => {
+              const cells = Array.from(tr.querySelectorAll("td"))
+                .map(td => td.innerText.replace(/\s+/g, " ").trim())
+                .filter(c => c && !/^(WA|Print|Edit|Delete|WhatsApp|View|\+)+$/i.test(c));
+              if (cells.length) {
+                lines.push(`${idx + 1}. ` + cells.slice(0, 6).join(" | "));
+              }
+            });
+          }
+        });
+
+        let bodyText = "";
+        if (lines.length) {
+          bodyText = lines.join("\n");
+        } else {
+          bodyText = (activeSec.innerText || "")
+            .replace(/(WA|Print|Edit|Delete|WhatsApp|Cancel|Save Entry|🔄 Refresh)/g, "")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim();
+        }
+        if (bodyText.length > 2500) {
+          bodyText = bodyText.slice(0, 2500) + "\n... (पूर्ण माहिती अ‍ॅपमध्ये पहा)";
+        }
+
+        const stamp = new Date().toLocaleString();
+        const msg = `*KAMAKSHA AGRO SERVICES*\n*${title}*\nDate: ${stamp}\n\n${bodyText || "(सध्या या मॉड्यूलमध्ये नोंदी नाहीत)"}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+    })();
+  </script>
+
+  <script>
+    // ========== v51: ATTENDANCE TOUR PLAN + MANDATORY START/END DUTY PHOTOS ==========
+    (function(){
+      const startBtn = document.getElementById("rtStartBtn");
+      const endBtn = document.getElementById("rtEndBtn");
+      const noteInp = document.getElementById("rtStopNote");
+      const endInp = document.getElementById("rtEndPhotoInput");
+      const endPrev = document.getElementById("rtEndPhotoPreview");
+      const endSt = document.getElementById("rtEndPhotoStatus");
+      window._rtEndPhotoData = "";
+      window._rtEndPhotoGps = { lat: null, lng: null };
+
+      function getUserInfo() {
+        if (typeof getCurrentUserRole === "function") return getCurrentUserRole();
+        return { name: document.getElementById("rtStaffName")?.value || "Staff", role: "staff" };
+      }
+
+      // Capture-phase guard on START DUTY: Tour Plan is mandatory!
+      if (startBtn) {
+        startBtn.addEventListener("click", (e) => {
+          const tour = (noteInp?.value || "").trim();
+          if (!tour) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            noteInp?.focus();
+            alert("⚠️ Start Duty करण्यापूर्वी आजचा टूर प्लॅन (कुठे-कुठे जाणार) लिहा!");
+            return false;
+          }
+          // Save Tour Plan snapshot into Daily Activity so Admin/Manager sees it immediately
+          setTimeout(() => {
+            const ciImg = document.getElementById("rtCheckInPhotoPreview");
+            const photo = (ciImg && ciImg.src && ciImg.src.startsWith("data:image")) ? ciImg.src : "";
+            const user = getUserInfo();
+            const d = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            const today = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+            try {
+              const arr = JSON.parse(localStorage.getItem("kamaksha_other_work_v1") || "[]");
+              arr.unshift({
+                id: "SD-" + Date.now(),
+                staff: (document.getElementById("rtStaffName")?.value || user.name || "Staff").trim(),
+                title: `▶ Start Duty — टूर: ${tour}`,
+                remarks: "लाईव्ह लोकेशन ट्रॅकिंग सुरू केले.",
+                photo,
+                lat: window._latestLiveRouteGps?.lat || null,
+                lng: window._latestLiveRouteGps?.lng || null,
+                date: today,
+                dateTime: d.toLocaleString()
+              });
+              localStorage.setItem("kamaksha_other_work_v1", JSON.stringify(arr.slice(0, 120)));
+              if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+            } catch(err) {}
+          }, 900);
+        }, true);
+      }
+
+      // End Duty photo upload with automatic Live GPS watermark (compressed 640px JPEG 0.58)
+      if (endInp) {
+        endInp.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (endSt) endSt.textContent = "प्रोसेसिंग (GPS जोडत आहे)...";
+          const staff = (document.getElementById("rtStaffName")?.value || getUserInfo().name || "Staff").trim();
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 640;
+              const scale = img.width > maxW ? (maxW / img.width) : 1;
+              const c = document.createElement("canvas");
+              c.width = Math.round(img.width * scale);
+              c.height = Math.round(img.height * scale);
+              const ctx = c.getContext("2d");
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+
+              const finishWatermark = (lat, lng) => {
+                const barH = Math.max(48, Math.round(c.height * 0.11));
+                ctx.fillStyle = "rgba(127, 29, 29, 0.80)";
+                ctx.fillRect(0, c.height - barH, c.width, barH);
+                ctx.fillStyle = "#fde68a";
+                ctx.font = `bold ${Math.max(13, Math.round(c.width * 0.026))}px sans-serif`;
+                ctx.fillText(`⏹ END DUTY | ${staff} | ${new Date().toLocaleString()}`, 10, c.height - barH + Math.round(barH * 0.42));
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `${Math.max(12, Math.round(c.width * 0.023))}px sans-serif`;
+                const gTxt = (lat && lng) ? `GPS: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}` : "Kamaksha Agro Services";
+                ctx.fillText(gTxt, 10, c.height - barH + Math.round(barH * 0.80));
+                window._rtEndPhotoData = c.toDataURL("image/jpeg", 0.58);
+                if (endPrev) { endPrev.src = window._rtEndPhotoData; endPrev.classList.remove("hidden"); }
+                if (endSt) {
+                  endSt.textContent = (lat && lng) ? `✅ End Photo तयार (GPS: ${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})` : "✅ End Photo तयार";
+                  endSt.className = "text-[11px] font-bold text-emerald-700 truncate";
+                }
+              };
+
+              if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                  (p) => {
+                    window._rtEndPhotoGps = { lat: p.coords.latitude, lng: p.coords.longitude };
+                    finishWatermark(p.coords.latitude, p.coords.longitude);
+                  },
+                  () => finishWatermark(window._latestLiveRouteGps?.lat || null, window._latestLiveRouteGps?.lng || null),
+                  { enableHighAccuracy: true, timeout: 4500 }
+                );
+              } else {
+                finishWatermark(window._latestLiveRouteGps?.lat || null, window._latestLiveRouteGps?.lng || null);
+              }
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // Capture-phase guard on END DUTY: End Duty Live Location Photo is mandatory!
+      if (endBtn) {
+        endBtn.addEventListener("click", (e) => {
+          if (!window._rtEndPhotoData) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            alert("⚠️ End Duty करण्यापूर्वी लाईव्ह लोकेशनचा End Duty Photo काढा!");
+            return false;
+          }
+          const savedEndPhoto = window._rtEndPhotoData;
+          const savedEndGps = Object.assign({}, window._rtEndPhotoGps);
+          const staff = (document.getElementById("rtStaffName")?.value || getUserInfo().name || "Staff").trim();
+          const note = (noteInp?.value || "").trim();
+          setTimeout(() => {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            const today = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+            try {
+              const arr = JSON.parse(localStorage.getItem("kamaksha_other_work_v1") || "[]");
+              arr.unshift({
+                id: "ED-" + Date.now(),
+                staff,
+                title: "⏹ End Duty — काम पूर्ण",
+                remarks: note ? `टूर/नोंद: ${note}` : "ड्युटी संपल्याची नोंद व लाईव्ह फोटो.",
+                photo: savedEndPhoto,
+                lat: savedEndGps.lat || window._latestLiveRouteGps?.lat || null,
+                lng: savedEndGps.lng || window._latestLiveRouteGps?.lng || null,
+                date: today,
+                dateTime: d.toLocaleString()
+              });
+              localStorage.setItem("kamaksha_other_work_v1", JSON.stringify(arr.slice(0, 120)));
+              if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+            } catch(err) {}
+            window._rtEndPhotoData = "";
+            window._rtEndPhotoGps = { lat: null, lng: null };
+            if (endPrev) { endPrev.src = ""; endPrev.classList.add("hidden"); }
+            if (endSt) {
+              endSt.textContent = "End Duty करण्यापूर्वी फोटो आवश्यक";
+              endSt.className = "text-[11px] font-semibold text-rose-700 truncate";
+            }
+          }, 900);
+        }, true);
+      }
+    })();
+  </script>
+
+  <script>
+    // ========== v52: FIRST VISIT TRAY PHOTOS + TRANSPLANT/COUNT ADMIN-MANAGER LOCK ==========
+    (function(){
+      window._fvModMalePhotoData = "";
+      window._fvModFemalePhotoData = "";
+
+      function isPrivilegedUser() {
+        try {
+          if (typeof getCurrentUserRole === "function") {
+            const u = getCurrentUserRole();
+            return ["admin", "owner", "manager"].includes(String(u.role || "").toLowerCase());
+          }
+        } catch(e) {}
+        try {
+          const g = JSON.parse(localStorage.getItem("kamaksha_gate_authed_v1") || "null");
+          if (g && g.role) return ["admin", "owner", "manager"].includes(String(g.role).toLowerCase());
+        } catch(e) {}
+        return true;
+      }
+
+      function processTrayPhoto(file, label, prevId, statusId, onDone) {
+        if (!file) return;
+        const st = document.getElementById(statusId);
+        const prev = document.getElementById(prevId);
+        if (st) st.textContent = "प्रोसेसिंग...";
+        const grower = (document.getElementById("fvModName")?.value || "Grower").trim();
+        const village = (document.getElementById("fvModVillage")?.value || "").trim();
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 640;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            const draw = (lat, lng) => {
+              const barH = Math.max(48, Math.round(c.height * 0.11));
+              ctx.fillStyle = "rgba(15, 82, 74, 0.82)";
+              ctx.fillRect(0, c.height - barH, c.width, barH);
+              ctx.fillStyle = "#fde68a";
+              ctx.font = `bold ${Math.max(13, Math.round(c.width * 0.026))}px sans-serif`;
+              ctx.fillText(`${label} | ${grower}${village ? " (" + village + ")" : ""}`, 10, c.height - barH + Math.round(barH * 0.42));
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `${Math.max(11, Math.round(c.width * 0.022))}px sans-serif`;
+              const gTxt = (lat && lng) ? `GPS: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}` : "Kamaksha Agro Services";
+              ctx.fillText(`${new Date().toLocaleString()} | ${gTxt}`, 10, c.height - barH + Math.round(barH * 0.80));
+              const out = c.toDataURL("image/jpeg", 0.58);
+              onDone(out);
+              if (prev) { prev.src = out; prev.classList.remove("hidden"); }
+              if (st) { st.textContent = "✅ फोटो तयार (Watermarkसह)"; st.className = "text-[11px] font-bold text-emerald-700 truncate"; }
+            };
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                (p) => draw(p.coords.latitude, p.coords.longitude),
+                () => draw(null, null),
+                { enableHighAccuracy: true, timeout: 4000 }
+              );
+            } else draw(null, null);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById("fvModMalePhotoInput")?.addEventListener("change", (e) => {
+        processTrayPhoto(e.target.files?.[0], "MALE TRAYS", "fvModMalePhotoPrev", "fvModMalePhotoStatus", (u) => { window._fvModMalePhotoData = u; });
+      });
+      document.getElementById("fvModFemalePhotoInput")?.addEventListener("change", (e) => {
+        processTrayPhoto(e.target.files?.[0], "FEMALE TRAYS", "fvModFemalePhotoPrev", "fvModFemalePhotoStatus", (u) => { window._fvModFemalePhotoData = u; });
+      });
+
+      // Capture-phase validation on First Visit form submit: Male/Female Tray photos mandatory for NEW entries!
+      const fvForm = document.getElementById("fvModForm");
+      if (fvForm) {
+        fvForm.addEventListener("submit", (e) => {
+          const isEditing = !!(document.getElementById("fvModEditId")?.value || "").trim();
+          const mChk = document.getElementById("fvModMaleChk");
+          const fChk = document.getElementById("fvModFemaleChk");
+          if (mChk && !mChk.checked) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            alert("⚠️ Male Tray Check बॉक्स टिक करा!");
+            return false;
+          }
+          if (fChk && !fChk.checked) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            alert("⚠️ Female Tray Check बॉक्स टिक करा!");
+            return false;
+          }
+          if (!isEditing && !window._fvModMalePhotoData) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            alert("⚠️ First Visit सबमिट करण्यापूर्वी Male Trays चा फोटो काढा!");
+            return false;
+          }
+          if (!isEditing && !window._fvModFemalePhotoData) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            alert("⚠️ First Visit सबमिट करण्यापूर्वी Female Trays चा फोटो काढा!");
+            return false;
+          }
+          // Capture snapshot to push BOTH tray photos into Daily Activity right after save succeeds
+          const snap = {
+            grower: (document.getElementById("fvModName")?.value || "Grower").trim(),
+            village: (document.getElementById("fvModVillage")?.value || "").trim(),
+            variety: (document.getElementById("fvModVariety")?.value || document.getElementById("fvModProdCode")?.value || "").trim(),
+            mPhoto: window._fvModMalePhotoData,
+            fPhoto: window._fvModFemalePhotoData,
+            gps: window._pendingGrowerPlotGps || null
+          };
+          setTimeout(() => {
+            if (snap.mPhoto || snap.fPhoto) {
+              const d = new Date();
+              const pad = n => String(n).padStart(2, "0");
+              const today = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+              const staffName = (typeof getCurrentUserRole === "function" ? getCurrentUserRole().name : "Staff") || "Staff";
+              try {
+                const arr = JSON.parse(localStorage.getItem("kamaksha_other_work_v1") || "[]");
+                if (snap.mPhoto) {
+                  arr.unshift({
+                    id: "FVM-" + Date.now(),
+                    staff: staffName,
+                    title: `⭐ First Visit (Male Trays) — ${snap.grower}`,
+                    remarks: [snap.village, snap.variety].filter(Boolean).join(" · "),
+                    photo: snap.mPhoto,
+                    lat: snap.gps?.lat || null,
+                    lng: snap.gps?.lng || null,
+                    date: today,
+                    dateTime: d.toLocaleString()
+                  });
+                }
+                if (snap.fPhoto) {
+                  arr.unshift({
+                    id: "FVF-" + (Date.now() + 1),
+                    staff: staffName,
+                    title: `⭐ First Visit (Female Trays) — ${snap.grower}`,
+                    remarks: [snap.village, snap.variety].filter(Boolean).join(" · "),
+                    photo: snap.fPhoto,
+                    lat: snap.gps?.lat || null,
+                    lng: snap.gps?.lng || null,
+                    date: today,
+                    dateTime: d.toLocaleString()
+                  });
+                }
+                localStorage.setItem("kamaksha_other_work_v1", JSON.stringify(arr.slice(0, 120)));
+                if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+              } catch(err) {}
+            }
+            window._fvModMalePhotoData = "";
+            window._fvModFemalePhotoData = "";
+            ["fvModMalePhotoPrev", "fvModFemalePhotoPrev"].forEach(id => {
+              const el = document.getElementById(id); if (el) { el.src = ""; el.classList.add("hidden"); }
+            });
+            const ms = document.getElementById("fvModMalePhotoStatus"); if (ms) { ms.textContent = "फोटो आवश्यक"; ms.className = "text-[11px] font-semibold text-sky-800 truncate"; }
+            const fs = document.getElementById("fvModFemalePhotoStatus"); if (fs) { fs.textContent = "फोटो आवश्यक"; fs.className = "text-[11px] font-semibold text-pink-800 truncate"; }
+          }, 500);
+        }, true);
+      }
+
+      // Restrict Transplant Date & Final Count inside Visit modal to Admin/Owner & Manager ONLY
+      function applyVisitRoleLocks() {
+        const allow = isPrivilegedUser();
+        ["vuTransplantDate", "vuFinalMaleCount", "vuFinalFemaleCount"].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.disabled = !allow;
+          el.readOnly = !allow;
+          el.classList.toggle("bg-slate-100", !allow);
+          el.classList.toggle("cursor-not-allowed", !allow);
+          if (!allow) el.title = "🔒 फक्त Admin / Manager एडिट करू शकतात";
+        });
+      }
+      const vm = document.getElementById("visitModal");
+      if (vm) {
+        new MutationObserver(() => {
+          if (!vm.classList.contains("hidden")) applyVisitRoleLocks();
+        }).observe(vm, { attributes: true, attributeFilter: ["class"] });
+      }
+      applyVisitRoleLocks();
+    })();
+  </script>
+
+  <script>
+    // ========== v53: GLOBAL ADMIN/MANAGER PERMANENT DELETE SYNC (TOMBSTONES) ==========
+    (function(){
+      const DEL_KEY = "kamaksha_deleted_ids_v1";
+
+      function isAdminOrMgr() {
+        try {
+          if (typeof window.getCurrentUserRole === "function") {
+            const u = window.getCurrentUserRole();
+            return ["admin", "owner", "manager"].includes(String(u.role || "").toLowerCase());
+          }
+          if (typeof loadActiveUser === "function") {
+            const u = loadActiveUser();
+            if (!u) return false;
+            if (String(u.type || "").toLowerCase() === "owner" || String(u.id || "").toLowerCase() === "owner") return true;
+            const cfg = (typeof loadAccessConfig === "function") ? loadAccessConfig() : { staff: [] };
+            const rec = (cfg.staff || []).find(s => String(s.id) === String(u.id));
+            const rStr = String((rec && rec.role) || u.role || "").toLowerCase();
+            return rStr.includes("admin") || rStr.includes("owner") || rStr.includes("manager");
+          }
+        } catch(e) {}
+        return false;
+      }
+
+      window.markKamakshaDeleted = function(rawId) {
+        if (!rawId) return;
+        const clean = String(rawId).trim();
+        if (!clean) return;
+        try {
+          const list = JSON.parse(localStorage.getItem(DEL_KEY) || "[]");
+          const set = new Set(Array.isArray(list) ? list : []);
+          set.add(clean);
+          set.add("id:" + clean);
+          localStorage.setItem(DEL_KEY, JSON.stringify(Array.from(set).slice(-1500)));
+        } catch(e) {}
+        if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+      };
+
+      // Universal listener: whenever Admin/Manager clicks ANY Delete button across ANY module,
+      // extract its data-*-id attribute and record it in deletedIds so ALL staff phones drop it!
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const txt = (btn.textContent || "").trim();
+        const cls = String(btn.className || "");
+        const isDelBtn = /del-btn|delete/i.test(cls) || /^(delete|डिलीट|हटवा)$/i.test(txt);
+        if (!isDelBtn) return;
+
+        // If NOT Admin/Owner/Manager, block permanent cross-device deletion on shared buttons?
+        // Only track tombstone when Admin/Manager deletes:
+        if (!isAdminOrMgr()) return;
+
+        let foundId = "";
+        Array.from(btn.attributes).forEach(attr => {
+          if (attr.name.startsWith("data-") && attr.name.endsWith("-id") && attr.value) {
+            foundId = attr.value;
+          }
+        });
+        if (!foundId) return;
+
+        // Wait briefly in case user cancels a window.confirm() dialog
+        setTimeout(() => {
+          // Verify the ID is no longer present in DOM button attributes (meaning deletion actually happened!)
+          const stillThere = Array.from(document.querySelectorAll("button")).some(b => {
+            return Array.from(b.attributes).some(a => a.name.startsWith("data-") && a.name.endsWith("-id") && a.value === foundId);
+          });
+          if (!stillThere) {
+            window.markKamakshaDeleted(foundId);
+            if (typeof showAppToast === "function") showAppToast("🗑️ कायमचे डिलीट केले — सर्व स्टाफ फोनवरून ३० सेकंदात हटवले जाईल!");
+          }
+        }, 450);
+      });
+    })();
+  </script>
+
+  <script>
+    // ========== v54: WHATSAPP SHARE FOR EXPENSES VOUCHER & NURSERY SOWING ==========
+    window.shareExpWhatsApp = function(id) {
+      if (typeof expRows === "undefined") return;
+      const v = expRows.find(x => String(x.id) === String(id));
+      if (!v) return;
+      const lines = [
+        "*KAMAKSHA AGRO SERVICES*",
+        "*Expenses Voucher*",
+        `Voucher No: ${v.no || "-"} | Date: ${v.date || "-"}`,
+        (v.head || v.category || v.type) ? `Category: ${v.head || v.category || v.type}` : "",
+        (v.paidTo || v.name || v.party) ? `Paid To: ${v.paidTo || v.name || v.party}` : "",
+        (v.amount || v.total) ? `Amount: ₹${v.amount || v.total}` : "",
+        v.mode ? `Payment Mode: ${v.mode}` : "",
+        (v.remarks || v.note || v.details) ? `Details: ${v.remarks || v.note || v.details}` : ""
+      ];
+      const msg = lines.filter(Boolean).join("\n");
+      const cleanPhone = String(v.mobile || v.phone || "").replace(/\D/g, "");
+      const num = cleanPhone.length === 10 ? ("91" + cleanPhone) : cleanPhone;
+      window.open(num ? `https://wa.me/${num}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    };
+
+    window.shareNurseryWhatsApp = function(id) {
+      if (typeof nurseryRows === "undefined") return;
+      const r = nurseryRows.find(x => String(x.id) === String(id));
+      if (!r) return;
+      const lines = [
+        "*KAMAKSHA AGRO SERVICES*",
+        "*Nursery Sowing Slip*",
+        `Batch/Date: ${r.batch || r.lotNo || r.id || "-"} | ${r.sowDate || r.date || "-"}`,
+        (r.crop || r.variety) ? `Crop/Variety: ${[r.crop, r.variety].filter(Boolean).join(" — ")}` : "",
+        (r.parent || r.type) ? `Parent Type: ${r.parent || r.type}` : "",
+        (r.trays || r.maleTrays || r.femaleTrays) ? `Trays: ${r.trays || (`M:${r.maleTrays || 0} F:${r.femaleTrays || 0}`)}` : "",
+        r.nursery ? `Nursery: ${r.nursery}` : "",
+        r.readyDate ? `Expected Ready: ${r.readyDate}` : "",
+        (r.remarks || r.note) ? `Remarks: ${r.remarks || r.note}` : ""
+      ];
+      const msg = lines.filter(Boolean).join("\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    };
+  </script>
+
+  <!-- v56: Global Season-Wise Completed Archive Modal (Admin & Manager ONLY) -->
+  <div id="completedArchiveModal" class="hidden fixed inset-0 z-[115] modal-backdrop flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-amber-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-amber-300">✅ Completed / Season Archive</h3>
+          <p class="text-[11px] text-teal-100">खरीप / रब्बी हंगामातील पूर्ण झालेल्या नोंदी (फक्त Admin &amp; Manager — Read-Only)</p>
+        </div>
+        <button type="button" id="closeCompletedArchiveBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">✕</button>
+      </div>
+      <div class="p-3 bg-amber-50/60 border-b border-amber-200 flex flex-wrap gap-2 text-xs shrink-0">
+        <input type="text" id="caSearchInput" placeholder="🔍 शेतकरी, गाव, मॉड्यूल किंवा व्हरायटी शोधा..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-amber-300 bg-white font-semibold" />
+        <select id="caSeasonFilter" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white font-bold">
+          <option value="">सर्व सीजन (All Seasons)</option>
+          <option value="Kharif 2026">Kharif 2026 (खरीप)</option>
+          <option value="Rabi 2026-27">Rabi 2026-27 (रब्बी)</option>
+          <option value="Summer 2027">Summer 2027 (उन्हाळी)</option>
+          <option value="Kharif 2025">Kharif 2025</option>
+          <option value="Rabi 2025-26">Rabi 2025-26</option>
+        </select>
+        <span id="caCountBadge" class="px-2.5 py-1.5 rounded-lg bg-[#0f524a] text-amber-300 font-extrabold">0</span>
+      </div>
+      <div id="caListBody" class="p-3 overflow-y-auto flex-1 space-y-2 text-xs bg-slate-50"></div>
+    </div>
+  </div>
+
+  <script>
+    // ========== v56: GLOBAL SEASON-WISE COMPLETED LOCK & ROLE ARCHIVE ==========
+    (function(){
+      const COMP_KEY = "kamaksha_completed_records_v1";
+      const archiveBtn = document.getElementById("openCompletedArchiveBtn");
+      const modal = document.getElementById("completedArchiveModal");
+      const closeBtn = document.getElementById("closeCompletedArchiveBtn");
+      const caSearch = document.getElementById("caSearchInput");
+      const caSeason = document.getElementById("caSeasonFilter");
+      const caList = document.getElementById("caListBody");
+      const caBadge = document.getElementById("caCountBadge");
+
+      function getRoleInfo() {
+        try {
+          if (typeof window.getCurrentUserRole === "function") {
+            const u = window.getCurrentUserRole();
+            return { role: String(u.role || "staff").toLowerCase(), name: u.name || "User" };
+          }
+          if (typeof loadActiveUser === "function") {
+            const u = loadActiveUser();
+            if (!u) return { role: "staff", name: "User" };
+            if (String(u.type || "").toLowerCase() === "owner" || String(u.id || "").toLowerCase() === "owner") {
+              return { role: "admin", name: u.name || "Admin" };
+            }
+            const cfg = (typeof loadAccessConfig === "function") ? loadAccessConfig() : { staff: [] };
+            const rec = (cfg.staff || []).find(s => String(s.id) === String(u.id));
+            const rStr = String((rec && rec.role) || u.role || "Staff").toLowerCase();
+            if (rStr.includes("admin") || rStr.includes("owner")) return { role: "admin", name: u.name || "Admin" };
+            if (rStr.includes("manager")) return { role: "manager", name: u.name || "Manager" };
+            return { role: "staff", name: u.name || "Staff" };
+          }
+        } catch(e) {}
+        return { role: "staff", name: "User" };
+      }
+
+      function isAdminOrMgr() {
+        const r = getRoleInfo().role;
+        return r === "admin" || r === "owner" || r === "manager";
+      }
+
+      function loadCompleted() {
+        try {
+          const v = JSON.parse(localStorage.getItem(COMP_KEY) || "{}");
+          return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+        } catch(e) { return {}; }
+      }
+
+      function saveCompleted(obj) {
+        try { localStorage.setItem(COMP_KEY, JSON.stringify(obj)); } catch(e) {}
+        if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+      }
+
+      function defaultSeasonName() {
+        const m = new Date().getMonth() + 1;
+        const y = new Date().getFullYear();
+        if (m >= 6 && m <= 10) return `Kharif ${y}`;
+        if (m >= 11) return `Rabi ${y}-${String(y + 1).slice(-2)}`;
+        if (m <= 2) return `Rabi ${y - 1}-${String(y).slice(-2)}`;
+        return `Summer ${y}`;
+      }
+
+      function getRowIdFromTr(tr) {
+        const btns = tr.querySelectorAll("button");
+        for (const b of btns) {
+          for (const a of b.attributes) {
+            if (a.name.startsWith("data-") && a.name.endsWith("-id") && a.value) {
+              return a.value;
+            }
+          }
+        }
+        return "";
+      }
+
+      function isSectionActivelySearching(sec) {
+        if (!sec) return false;
+        const inputs = sec.querySelectorAll('input[type="text"], input[type="search"]');
+        for (const inp of inputs) {
+          if (/search|शोधा/i.test(inp.id + " " + (inp.placeholder || ""))) {
+            if ((inp.value || "").trim().length > 0) return true;
+          }
+        }
+        return false;
+      }
+
+      function decorateAndFilterAllTables() {
+        const priv = isAdminOrMgr();
+        if (archiveBtn) archiveBtn.classList.toggle("hidden", !priv);
+        const compMap = loadCompleted();
+
+        document.querySelectorAll('main > section[id^="section"]').forEach(sec => {
+          const searching = isSectionActivelySearching(sec);
+          const modName = (sec.querySelector("h2")?.textContent || sec.id.replace("section", "")).replace(/\s+/g, " ").trim().slice(0, 40);
+
+          sec.querySelectorAll("tbody tr").forEach(tr => {
+            const rid = getRowIdFromTr(tr);
+            if (!rid) return;
+            const info = compMap[rid];
+            const actionTd = tr.querySelector("td:last-child");
+
+            if (info) {
+              // Completed record rules:
+              // 1. Staff NEVER sees completed records (not even when searching!)
+              // 2. Admin & Manager see completed records ONLY while searching (or inside Completed Archive modal)
+              if (!priv || !searching) {
+                tr.classList.add("hidden");
+                return;
+              }
+              tr.classList.remove("hidden");
+              tr.style.backgroundColor = "#fffbeb";
+              // Lock Edit / Delete buttons (read-only!)
+              tr.querySelectorAll("button").forEach(b => {
+                if (b.classList.contains("comp-mark-btn")) return;
+                if (/edit|del|delete/i.test(b.className + " " + b.textContent)) {
+                  b.classList.add("hidden");
+                }
+              });
+              if (actionTd && !actionTd.querySelector(".comp-badge-lock")) {
+                const span = document.createElement("span");
+                span.className = "comp-badge-lock inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 border border-amber-400 mr-1";
+                span.textContent = `🔒 ${info.season || "Completed"}`;
+                actionTd.prepend(span);
+              }
+            } else {
+              // Active record: show normal row + add compact "✅" Complete trigger for Admin/Manager
+              if (!priv) {
+                const oldBtn = actionTd && actionTd.querySelector(".comp-mark-btn");
+                if (oldBtn) oldBtn.remove();
+              } else if (priv && actionTd && !actionTd.querySelector(".comp-mark-btn")) {
+                const cbtn = document.createElement("button");
+                cbtn.type = "button";
+                cbtn.className = "comp-mark-btn text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded ml-1";
+                cbtn.title = "या नोंदीला Completed / हंगाम बंद करा (स्टाफपासून लपवले जाईल)";
+                cbtn.textContent = "✅";
+                cbtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  if (!isAdminOrMgr()) { alert("🔒 फक्त Owner/Admin आणि Manager Completed करू शकतात."); return; }
+                  const defS = defaultSeasonName();
+                  const season = prompt(`सीजन (Season) निवडा किंवा लिहा:\n(उदा. Kharif 2026, Rabi 2026-27, Summer 2027)`, defS);
+                  if (!season) return;
+                  const rowText = (tr.innerText || "").replace(/(WA|Print|Edit|Delete|Visit|Clear|History|✅)/g, "").replace(/\s+/g, " ").trim().slice(0, 140);
+                  const map = loadCompleted();
+                  map[rid] = {
+                    id: rid,
+                    module: modName,
+                    season: season.trim(),
+                    label: rowText,
+                    completedAt: new Date().toLocaleString(),
+                    completedBy: getRoleInfo().name
+                  };
+                  saveCompleted(map);
+                  if (typeof showAppToast === "function") showAppToast(`✅ Completed (${season.trim()}) — फक्त Admin/Manager ला सर्च केल्यावर दिसेल!`);
+                  decorateAndFilterAllTables();
+                });
+                actionTd.appendChild(cbtn);
+              }
+            }
+          });
+        });
+      }
+
+      function renderCompletedArchive() {
+        if (!caList) return;
+        const map = loadCompleted();
+        const q = (caSearch?.value || "").trim().toLowerCase();
+        const sf = (caSeason?.value || "").trim().toLowerCase();
+        const items = Object.values(map).filter(x => {
+          if (sf && String(x.season || "").toLowerCase() !== sf) return false;
+          if (q && !(`${x.module} ${x.season} ${x.label} ${x.id} ${x.completedBy}`.toLowerCase().includes(q))) return false;
+          return true;
+        });
+        if (caBadge) caBadge.textContent = String(items.length);
+        if (!items.length) {
+          caList.innerHTML = '<div class="p-6 text-center text-slate-500 bg-white rounded-xl border border-slate-200">या सीजन / सर्चसाठी कोणतीही Completed नोंद नाही.</div>';
+          return;
+        }
+        const isAdminOnly = ["admin", "owner"].includes(getRoleInfo().role);
+        caList.innerHTML = items.map(it => `
+          <div class="p-3 rounded-xl bg-white border border-amber-200 shadow-sm flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-[10px]">🔒 ${String(it.season || "Completed").replace(/</g,"&lt;")}</span>
+                <span class="px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900 font-bold text-[10px]">${String(it.module || "Module").replace(/</g,"&lt;")}</span>
+              </div>
+              <div class="font-bold text-slate-900 break-words">${String(it.label || it.id).replace(/</g,"&lt;")}</div>
+              <div class="text-[10px] text-slate-500">Completed by ${String(it.completedBy || "Admin").replace(/</g,"&lt;")} · ${String(it.completedAt || "").replace(/</g,"&lt;")}</div>
+            </div>
+            ${isAdminOnly ? `<button type="button" data-reopen-id="${String(it.id).replace(/"/g,"")}" class="ca-reopen-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-bold shrink-0">🔓 Reopen</button>` : ""}
+          </div>
+        `).join("");
+        caList.querySelectorAll(".ca-reopen-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.reopenId;
+            const m = loadCompleted();
+            if (confirm("ही नोंद पुन्हा Active (Regular) यादीत आणायची का?")) {
+              delete m[id];
+              saveCompleted(m);
+              renderCompletedArchive();
+              decorateAndFilterAllTables();
+            }
+          });
+        });
+      }
+
+      archiveBtn?.addEventListener("click", () => {
+        if (!isAdminOrMgr()) return;
+        modal?.classList.remove("hidden");
+        renderCompletedArchive();
+      });
+      closeBtn?.addEventListener("click", () => modal?.classList.add("hidden"));
+      modal?.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      caSearch?.addEventListener("input", renderCompletedArchive);
+      caSeason?.addEventListener("change", renderCompletedArchive);
+
+      // Re-run whenever tables change or search inputs are typed into
+      let tmr = null;
+      const scheduleDecorate = () => { clearTimeout(tmr); tmr = setTimeout(decorateAndFilterAllTables, 120); };
+      document.addEventListener("input", (e) => {
+        if (e.target && (e.target.type === "text" || e.target.type === "search")) scheduleDecorate();
+      });
+      document.addEventListener("click", (e) => {
+        if (e.target.closest('button[id^="tab"]') || e.target.closest('#focusBackHomeBtn')) scheduleDecorate();
+      });
+      new MutationObserver(scheduleDecorate).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+      setTimeout(decorateAndFilterAllTables, 400);
+    })();
+  </script>
+
+  <!-- v58: Direct Google Drive Backup Sheet & Photos Shortcuts Modal (Admin & Manager ONLY) -->
+  <div id="driveShortcutsModal" class="hidden fixed inset-0 z-[118] modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-sky-200 w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-amber-300">📁 Google Drive &amp; Photos शॉर्टकट</h3>
+          <p class="text-[10px] text-teal-100">अ‍ॅपमधून थेट तुमची बॅकअप शीट व फोटो उघडा</p>
+        </div>
+        <button type="button" id="closeDriveShortcutsBtn" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs">
+        <a id="dsOpenSheetLink" href="https://docs.google.com/spreadsheets/d/1029yPAUCkf-jgyD_7qvAL4wDw9rU-MlBYSVyKcNPDxY/edit" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 font-extrabold">
+          <span>📊 Master Backup Google Sheet (v43)</span>
+          <span>↗</span>
+        </a>
+        <a id="dsOpenDriveLink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-950 font-extrabold">
+          <span>📁 Google Drive Photos / Backup Folder</span>
+          <span>↗</span>
+        </a>
+        <button type="button" id="dsOpenAppPhotosBtn" class="w-full flex items-center justify-between p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-950 font-extrabold">
+          <span>🖼️ सर्व अपलोड केलेले Photos (अ‍ॅपमध्ये पहा)</span>
+          <span>→</span>
+        </button>
+
+        <div class="pt-2 border-t border-slate-200 space-y-1.5">
+          <div class="text-[10px] font-bold text-slate-600">तुमच्या स्वतःच्या Google Drive / Photos फोल्डरची लिंक सेव्ह करा (ऐच्छिक):</div>
+          <div class="flex gap-1.5">
+            <input type="url" id="dsCustomPhotosUrl" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px]" />
+            <button type="button" id="dsSaveLinksBtn" class="px-3 py-1.5 rounded-lg bg-[#0f524a] text-amber-300 font-bold text-[11px] shrink-0">Save</button>
+          </div>
+          <div class="flex gap-1.5">
+            <input type="url" id="dsCustomSheetUrl" placeholder="नवीन Google Sheet लिंक (ऐच्छिक)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px]" />
+            <button type="button" id="dsResetLinksBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[11px] shrink-0">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== v58: DIRECT DRIVE & PHOTOS SHORTCUTS CONTROLLER ==========
+    (function(){
+      const PHOTOS_URL_KEY = "kamaksha_drive_photos_url_v1";
+      const SHEET_URL_KEY = "kamaksha_drive_sheet_url_v1";
+      const DEF_SHEET = "https://docs.google.com/spreadsheets/d/1029yPAUCkf-jgyD_7qvAL4wDw9rU-MlBYSVyKcNPDxY/edit";
+      const DEF_DRIVE = "https://drive.google.com/drive/my-drive";
+
+      const openBtn = document.getElementById("openDriveShortcutsBtn");
+      const modal = document.getElementById("driveShortcutsModal");
+      const closeBtn = document.getElementById("closeDriveShortcutsBtn");
+      const sheetLink = document.getElementById("dsOpenSheetLink");
+      const driveLink = document.getElementById("dsOpenDriveLink");
+      const appPhotosBtn = document.getElementById("dsOpenAppPhotosBtn");
+      const customPhotosInp = document.getElementById("dsCustomPhotosUrl");
+      const customSheetInp = document.getElementById("dsCustomSheetUrl");
+      const saveBtn = document.getElementById("dsSaveLinksBtn");
+      const resetBtn = document.getElementById("dsResetLinksBtn");
+
+      function isAdminOrMgr() {
+        try {
+          if (typeof window.getCurrentUserRole === "function") {
+            const u = window.getCurrentUserRole();
+            return ["admin", "owner", "manager"].includes(String(u.role || "").toLowerCase());
+          }
+          if (typeof loadActiveUser === "function") {
+            const u = loadActiveUser();
+            if (!u) return false;
+            if (String(u.type || "").toLowerCase() === "owner" || String(u.id || "").toLowerCase() === "owner") return true;
+            const cfg = (typeof loadAccessConfig === "function") ? loadAccessConfig() : { staff: [] };
+            const rec = (cfg.staff || []).find(s => String(s.id) === String(u.id));
+            const rStr = String((rec && rec.role) || u.role || "").toLowerCase();
+            return rStr.includes("admin") || rStr.includes("owner") || rStr.includes("manager");
+          }
+        } catch(e) {}
+        return false;
+      }
+
+      function refreshShortcutUi() {
+        if (openBtn) openBtn.classList.toggle("hidden", !isAdminOrMgr());
+        const savedSheet = (localStorage.getItem(SHEET_URL_KEY) || "").trim() || DEF_SHEET;
+        const savedDrive = (localStorage.getItem(PHOTOS_URL_KEY) || "").trim() || DEF_DRIVE;
+        if (sheetLink) sheetLink.href = savedSheet;
+        if (driveLink) driveLink.href = savedDrive;
+        if (customSheetInp) customSheetInp.value = localStorage.getItem(SHEET_URL_KEY) || "";
+        if (customPhotosInp) customPhotosInp.value = localStorage.getItem(PHOTOS_URL_KEY) || "";
+      }
+
+      openBtn?.addEventListener("click", () => {
+        if (!isAdminOrMgr()) return;
+        refreshShortcutUi();
+        modal?.classList.remove("hidden");
+      });
+      closeBtn?.addEventListener("click", () => modal?.classList.add("hidden"));
+      modal?.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+      saveBtn?.addEventListener("click", () => {
+        const pu = (customPhotosInp?.value || "").trim();
+        const su = (customSheetInp?.value || "").trim();
+        if (pu) localStorage.setItem(PHOTOS_URL_KEY, pu);
+        else localStorage.removeItem(PHOTOS_URL_KEY);
+        if (su) localStorage.setItem(SHEET_URL_KEY, su);
+        else localStorage.removeItem(SHEET_URL_KEY);
+        refreshShortcutUi();
+        if (typeof showAppToast === "function") showAppToast("✅ Drive & Sheet लिंक्स सेव्ह झाल्या!");
+      });
+
+      resetBtn?.addEventListener("click", () => {
+        localStorage.removeItem(PHOTOS_URL_KEY);
+        localStorage.removeItem(SHEET_URL_KEY);
+        refreshShortcutUi();
+        if (typeof showAppToast === "function") showAppToast("डीफॉल्ट लिंक्स रिसेट केल्या.");
+      });
+
+      appPhotosBtn?.addEventListener("click", () => {
+        modal?.classList.add("hidden");
+        const daBtn = document.getElementById("tabDailyActivityBtn");
+        if (daBtn) {
+          daBtn.click();
+          setTimeout(() => {
+            const allDatesBtn = document.getElementById("daAllDatesBtn");
+            const typeSel = document.getElementById("daTypeFilter");
+            if (typeSel) { typeSel.value = "all"; typeSel.dispatchEvent(new Event("change")); }
+            if (allDatesBtn) allDatesBtn.click();
+          }, 180);
+        }
+      });
+
+      refreshShortcutUi();
+      setTimeout(refreshShortcutUi, 200);
+      setInterval(refreshShortcutUi, 2500);
+    })();
+  </script>
+
+  <script>
+    // ========== v60: XEROX-STYLE SEED COLLECTION RECEIPT PNG GENERATOR (OFFLINE + LOGO) ==========
+    (function(){
+      function loadImgSafe(src) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+        const words = String(text || "").split(/\s+/);
+        let line = "";
+        let curY = y;
+        for (let i = 0; i < words.length; i++) {
+          const test = line ? (line + " " + words[i]) : words[i];
+          if (ctx.measureText(test).width > maxW && line) {
+            ctx.fillText(line, x, curY);
+            line = words[i];
+            curY += lineH;
+          } else {
+            line = test;
+          }
+        }
+        if (line) {
+          ctx.fillText(line, x, curY);
+          curY += lineH;
+        }
+        return curY;
+      }
+
+      async function buildSeedReceiptPngBlob(c) {
+        const W = 1240;
+        const H = 1040;
+        const cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const ctx = cv.getContext("2d");
+
+        // Crisp white Xerox paper background + double border
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(34, 34, W - 68, H - 68);
+
+        // Header logo + company block
+        const logoEl = document.querySelector("header img");
+        const logoImg = await loadImgSafe(logoEl ? logoEl.src : "");
+        let tx = 60;
+        if (logoImg) {
+          ctx.drawImage(logoImg, 56, 56, 110, 110);
+          tx = 186;
+        }
+
+        const compName = (typeof activeCompany !== "undefined" && activeCompany ? activeCompany : "Kamaksha Agro Services").toUpperCase();
+        ctx.fillStyle = "#064e3b";
+        ctx.font = "bold 36px Arial, sans-serif";
+        ctx.fillText(compName, tx, 98);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "19px Arial, sans-serif";
+        ctx.fillText("Kingaon Raja, Tal. Sinkhed Raja, Dist. Buldhana, Maharashtra - 443203", tx, 130);
+        ctx.fillText("Ph: 9921293381, 8788690105  |  Email: kamakshaseeds@gmail.com", tx, 158);
+
+        // Receipt Badge (Top Right)
+        ctx.fillStyle = "#0f524a";
+        ctx.fillRect(W - 360, 62, 300, 48);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("SEED COLLECTION RECEIPT", W - 210, 93);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText("Date: " + String(c.recvDate || "-"), W - 62, 144);
+        ctx.textAlign = "left";
+
+        // Divider line
+        ctx.strokeStyle = "#065f46";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(56, 186);
+        ctx.lineTo(W - 56, 186);
+        ctx.stroke();
+
+        // Grower Details Box
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(56, 212, W - 112, 128);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(56, 212, W - 112, 128);
+
+        const mob = (typeof getFarmerMobileForCollection === "function") ? getFarmerMobileForCollection(c) : "";
+        const dispMob = mob ? (mob.startsWith("91") && mob.length === 12 ? mob.slice(2) : mob) : "-";
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "bold 19px Arial, sans-serif";
+        ctx.fillText("Grower Name:", 80, 258);
+        ctx.fillText("Village:", 80, 308);
+        ctx.fillText("Mobile No.:", 660, 258);
+        ctx.fillText("Lot No. / Batch:", 660, 308);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 24px Arial, sans-serif";
+        ctx.fillText(String(c.grower || "-"), 230, 258);
+        ctx.font = "bold 22px Arial, sans-serif";
+        ctx.fillText(String(c.village || "-"), 170, 308);
+        ctx.fillText(String(dispMob || "-"), 790, 258);
+        ctx.fillText(String(c.lotNo || "-") + (c.batch ? " / " + String(c.batch) : ""), 830, 308);
+
+        // Table
+        const tblX = 56, tblY = 374, tblW = W - 112;
+        const cols = [
+          { label: "Crop", w: 140, align: "left", val: String(c.crop || "-") },
+          { label: "Variety", w: 140, align: "left", val: String(c.variety || "-") },
+          { label: "Bags", w: 90, align: "right", val: String(c.bags || "-") },
+          { label: "Approx. Weight /\nUnprocessed Qty", w: 230, align: "right", val: String(c.weight || "-") },
+          { label: "Total Qty", w: 120, align: "right", val: String(c.qty || "-") },
+          { label: "Moisture %", w: 120, align: "right", val: String(c.moisture || "-") },
+          { label: "Rate (Rs.)", w: 130, align: "right", val: "Rs. " + String(c.rate || "0") },
+          { label: "Approx. Amount", w: 158, align: "right", val: "Rs. " + Math.round((parseFloat(c.rate) || 0) * (parseFloat(c.qty) || 0)).toLocaleString("en-IN") }
+        ];
+
+        // Header row
+        const hdrH = 74;
+        ctx.fillStyle = "#ecfdf5";
+        ctx.fillRect(tblX, tblY, tblW, hdrH);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2;
+        let cx = tblX;
+        cols.forEach(col => {
+          ctx.strokeRect(cx, tblY, col.w, hdrH);
+          ctx.fillStyle = "#064e3b";
+          ctx.font = "bold 17px Arial, sans-serif";
+          const parts = col.label.split("\n");
+          ctx.textAlign = col.align === "right" ? "right" : "left";
+          const txp = col.align === "right" ? (cx + col.w - 10) : (cx + 10);
+          if (parts.length === 2) {
+            ctx.fillText(parts[0], txp, tblY + 32);
+            ctx.fillText(parts[1], txp, tblY + 56);
+          } else {
+            ctx.fillText(parts[0], txp, tblY + 44);
+          }
+          cx += col.w;
+        });
+
+        // Data row
+        const rowY = tblY + hdrH;
+        const rowH = 82;
+        cx = tblX;
+        cols.forEach((col, i) => {
+          ctx.strokeRect(cx, rowY, col.w, rowH);
+          ctx.fillStyle = (i === cols.length - 1) ? "#065f46" : "#0f172a";
+          ctx.font = (i === cols.length - 1 || i === 1) ? "bold 21px Arial, sans-serif" : "bold 19px Arial, sans-serif";
+          ctx.textAlign = col.align === "right" ? "right" : "left";
+          const txp = col.align === "right" ? (cx + col.w - 10) : (cx + 10);
+          ctx.fillText(col.val, txp, rowY + 48);
+          cx += col.w;
+        });
+        ctx.textAlign = "left";
+
+        // Quality & Payment Terms Box
+        const boxY = rowY + rowH + 34;
+        ctx.fillStyle = "#fffbeb";
+        ctx.fillRect(56, boxY, W - 112, 134);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(56, boxY, W - 112, 134);
+
+        ctx.fillStyle = "#78350f";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText("Quality Remark: ", 80, boxY + 40);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "20px Arial, sans-serif";
+        ctx.fillText(String(c.quality || "Subject to Lab QC Testing"), 246, boxY + 40);
+
+        ctx.fillStyle = "#78350f";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText("Payment Terms:", 80, boxY + 84);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "19px Arial, sans-serif";
+        wrapCanvasText(ctx, "Payment will be credited to the bank account only after passing Germination and GOT tests.", 246, boxY + 84, W - 330, 26);
+
+        // Signatures Area
+        const sigY = 890;
+        const sigImg = await loadImgSafe(c.growerSign || "");
+        if (sigImg) {
+          ctx.drawImage(sigImg, 140, sigY - 92, 240, 82);
+        }
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(96, sigY);
+        ctx.lineTo(440, sigY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(W - 440, sigY);
+        ctx.lineTo(W - 96, sigY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Grower Signature", 268, sigY + 34);
+        ctx.fillText("Authorized Signatory (" + compName + ")", W - 268, sigY + 34);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "15px Arial, sans-serif";
+        ctx.fillText("Computer-generated seed collection receipt | " + compName, W / 2, H - 52);
+
+        return await new Promise(res => cv.toBlob(res, "image/png"));
+      }
+
+      async function exportActiveReceiptPng(shareMode) {
+        const id = window.__activePrintCollectionId;
+        const c = (typeof collectionRows !== "undefined") ? collectionRows.find(x => x.id === id) : null;
+        if (!c) {
+          if (typeof showAppToast === "function") showAppToast("पावती PNG फक्त Seed Collection साठी तयार होते.");
+          return;
+        }
+        const blob = await buildSeedReceiptPngBlob(c);
+        if (!blob) return;
+        const safeName = String(c.grower || "Grower").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const filename = `Kamaksha_Seed_Receipt_${safeName}_${c.recvDate || "Date"}.png`;
+        const file = new File([blob], filename, { type: "image/png" });
+
+        if (shareMode && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: "Kamaksha Agro Services - Seed Collection Receipt",
+              text: "Seed Collection Receipt - " + (c.grower || "")
+            });
+            return;
+          } catch (e) {}
+        }
+
+        // Fallback download PNG
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+        if (typeof showAppToast === "function") {
+          showAppToast(shareMode ? "PNG पावती डाउनलोड झाली — ती WhatsApp वर Attach करून पाठवा!" : "✅ PNG पावती डाउनलोड झाली!");
+        }
+      }
+
+      document.getElementById("shareReceiptPngBtn")?.addEventListener("click", () => exportActiveReceiptPng(true));
+      document.getElementById("downloadReceiptPngBtn")?.addEventListener("click", () => exportActiveReceiptPng(false));
+
+      // Also expose global helper so Seed Collection row WA button can offer PNG directly
+      window.shareSeedReceiptAsPngById = async function(id) {
+        window.__activePrintCollectionId = id;
+        await exportActiveReceiptPng(true);
+      };
     })();
   </script>
 </body>
