@@ -2867,6 +2867,9 @@
           <button type="button" id="shareReceiptPngBtn" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg" title="WhatsApp वर PNG पावती पाठवा">
             <span>Share PNG (WA)</span>
           </button>
+          <button type="button" id="openInvMetaBtn" class="inline-flex items-center gap-1 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold px-2.5 py-1.5 rounded-lg" title="GST, PAN व Bank माहिती सेट करा">
+            <span>⚙️ Bank / GST</span>
+          </button>
           <button type="button" id="downloadReceiptPngBtn" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg" title="पावती PNG डाउनलोड करा">
             <span>Save PNG</span>
           </button>
@@ -3673,11 +3676,12 @@
               <i data-lucide="camera" class="w-3.5 h-3.5"></i>
               <span>Open Rear Camera</span>
             </button>
-            <label for="visitPhotoFileInput" id="visitAddPhotoFileLbl" class="cursor-pointer inline-flex items-center gap-1.5 bg-[#0f524a] hover:bg-teal-900 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm">
+            <label for="visitPhotoFileInput" id="visitAddPhotoFileLbl" class="hidden cursor-pointer inline-flex items-center gap-1.5 bg-[#0f524a] hover:bg-teal-900 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow-sm">
               <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
               <span>+ Add Photo (Max 4)</span>
             </label>
-            <input id="visitPhotoFileInput" type="file" accept="image/*" capture="environment" multiple class="hidden" />
+            <input id="visitPhotoFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
             <button type="button" id="visitCaptureBtn" class="hidden bg-sky-700 hover:bg-sky-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs">Capture Photo</button>
             <button type="button" id="visitCloseCamBtn" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-2.5 py-1.5 rounded-lg text-xs">Close</button>
           </div>
@@ -6667,115 +6671,208 @@
     function openPrintInvoice(id) {
       const r = seedDispRows.find(x => x.id === id);
       if (!r) return;
+      const meta = (typeof window.getInvoiceMeta === "function") ? window.getInvoiceMeta() : {};
       const items = r.items || [];
       const sub = items.reduce((s, it) => s + ((parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0)), 0);
       const hamali = parseFloat(r.hamali) || 0;
       const packing = parseFloat(r.packing) || 0;
-      const gTotal = sub + hamali + packing;
-      const totalQty = items.reduce((s, it) => s + (parseFloat(it.qty) || 0), 0);
+      const taxable = sub + hamali + packing;
+      const gstRate = parseFloat(r.gstRate != null ? r.gstRate : (meta.defaultGst || 0)) || 0;
+      const taxAmt = Math.round(taxable * gstRate) / 100;
+      const gTotal = Math.round((taxable + taxAmt) * 100) / 100;
       const logoSrc = document.querySelector("header img") ? document.querySelector("header img").src : "";
+      const compName = (typeof activeCompany !== "undefined" && activeCompany) ? activeCompany : "KAMAKSHA AGRO SERVICES";
 
       const rowsHtml = items.map((it, idx) => {
-        const amt = (parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0);
+        const qty = parseFloat(it.qty) || 0;
+        const rate = parseFloat(it.rate) || 0;
+        const amt = qty * rate;
+        const subMeta = [
+          it.lotNo ? `Lot: ${esc(it.lotNo)}` : "",
+          it.expDt ? `Exp: ${esc(it.expDt)}` : "",
+          it.packing ? `Pack: ${esc(it.packing)}` : ""
+        ].filter(Boolean).join(" | ");
         return `
           <tr>
-            <td class="border border-slate-400 px-1 py-1 text-center">${idx + 1}</td>
-            <td class="border border-slate-400 px-1 py-1 font-medium">${esc(it.particulars)}</td>
-            <td class="border border-slate-400 px-1 py-1 text-center">${esc(it.hsn || "1209")}</td>
-            <td class="border border-slate-400 px-1 py-1 text-center">${esc(it.expDt)}</td>
-            <td class="border border-slate-400 px-1 py-1 text-center font-mono">${esc(it.lotNo)}</td>
-            <td class="border border-slate-400 px-1 py-1 text-center">${esc(it.packing)}</td>
-            <td class="border border-slate-400 px-1 py-1 text-right">${esc(it.qty)}</td>
-            <td class="border border-slate-400 px-1 py-1 text-right">${esc(it.rate)}</td>
-            <td class="border border-slate-400 px-1 py-1 text-right font-semibold">${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="border-x border-slate-700 px-1.5 py-1.5 text-center align-top">${idx + 1}</td>
+            <td class="border-x border-slate-700 px-1.5 py-1.5 align-top">
+              <div class="font-bold text-slate-900">${esc(it.particulars || "-")}</div>
+              ${subMeta ? `<div class="text-[8.5px] text-slate-600">${subMeta}</div>` : ""}
+            </td>
+            <td class="border-x border-slate-700 px-1 py-1.5 text-center align-top">${esc(it.hsn || "1209")}</td>
+            <td class="border-x border-slate-700 px-1 py-1.5 text-center align-top">${gstRate > 0 ? gstRate + "%" : "0%"}</td>
+            <td class="border-x border-slate-700 px-1.5 py-1.5 text-right align-top font-semibold">${esc(it.qty || "0")}</td>
+            <td class="border-x border-slate-700 px-1.5 py-1.5 text-right align-top">${rate.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="border-x border-slate-700 px-1 py-1.5 text-center align-top">${esc(it.unit || "Kg")}</td>
+            <td class="border-x border-slate-700 px-1 py-1.5 text-center align-top">${esc(it.disc || "")}</td>
+            <td class="border-x border-slate-700 px-1.5 py-1.5 text-right align-top font-semibold">${amt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
           </tr>
         `;
       }).join("");
 
+      const fillerRows = items.length < 4
+        ? Array.from({ length: 4 - items.length }).map(() => `<tr><td class="border-x border-slate-700 h-6"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td></tr>`).join("")
+        : "";
+
+      const extraRowsHtml = `
+        ${hamali > 0 ? `<tr><td class="border-x border-slate-700"></td><td class="border-x border-slate-700 px-1.5 py-0.5 text-right font-semibold">Hamali Charges</td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700 px-1.5 py-0.5 text-right font-semibold">${hamali.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>` : ""}
+        ${packing > 0 ? `<tr><td class="border-x border-slate-700"></td><td class="border-x border-slate-700 px-1.5 py-0.5 text-right font-semibold">Packing Charges</td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700 px-1.5 py-0.5 text-right font-semibold">${packing.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>` : ""}
+        ${taxAmt > 0 ? `<tr><td class="border-x border-slate-700"></td><td class="border-x border-slate-700 px-1.5 py-1 text-right font-bold italic">OUTPUT GST (${gstRate}%)</td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700"></td><td class="border-x border-slate-700 px-1.5 py-1 text-right font-semibold">${taxAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>` : ""}
+      `;
+
       document.getElementById("printInvoiceArea").innerHTML = `
-        <div id="printInvoiceSheet" class="w-full max-w-[780px] mx-auto bg-white border-2 border-slate-700 p-2.5 sm:p-4 text-[10px] sm:text-xs shadow-sm box-border">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-400 pb-1 mb-2 text-[9px] sm:text-[11px] font-semibold">
-            <span class="w-16 sm:w-32"></span>
-            <span class="underline text-xs sm:text-sm font-bold tracking-wider">INVOICE</span>
-            <span class="text-right">Subject to Buldhana Jurisdiction</span>
-          </div>
-          <div class="flex items-center gap-2.5 sm:gap-3 border-b-2 border-slate-700 pb-2.5">
-            ${logoSrc ? `<img src="${logoSrc}" alt="Logo" class="h-14 sm:h-16 w-auto max-w-[150px] rounded-lg object-contain border border-emerald-700/20 bg-white p-0.5 shrink-0" />` : ""}
-            <div class="min-w-0">
-              <h2 class="text-base sm:text-xl font-extrabold text-[#1b7a3d] tracking-tight leading-tight">Kamaksha Agro Services</h2>
-              <p class="text-[9px] sm:text-[11px] text-slate-700 leading-snug">Kingaon Raja, Tal. Sinkhed Raja, Dist. Buldhana, Maharashtra - 443203.</p>
-              <p class="text-[9px] sm:text-[11px] text-slate-700 leading-snug flex flex-wrap items-center gap-x-2"><span class="whitespace-nowrap">Cell No. : 9921293381, 8788690105</span><span class="hidden sm:inline">|</span><span class="whitespace-nowrap">E-mail : kamakshaseeds@gmail.com</span></p>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 border-b border-slate-500 text-[9px] sm:text-[11px]">
-            <div class="p-1.5 sm:p-2 border-r border-slate-500 space-y-0.5 sm:space-y-1 min-w-0 break-words">
-              <p><strong>Invoice No. :</strong> <span class="text-rose-700 font-bold text-xs sm:text-sm">${esc(r.invNo)}</span></p>
-              <p class="font-semibold underline">Details of Receiver (Billed to)</p>
-              <p><strong>Name :</strong> ${esc(r.buyerName)}</p>
-              <p><strong>Address :</strong> ${esc(r.buyerAddr)}</p>
-              <p><strong>Ph. :</strong> ${esc(r.buyerPh)}</p>
-              <p><strong>GSTIN :</strong> ${esc(r.buyerGst)}</p>
-            </div>
-            <div class="p-1.5 sm:p-2 space-y-0.5 sm:space-y-1 min-w-0 break-words">
-              <div class="flex flex-wrap justify-between gap-x-2 border-b border-slate-300 pb-1 mb-1">
-                <span><strong>State :</strong> MAHARASHTRA</span>
-                <span><strong>Code :</strong> 27</span>
+        <div id="printInvoiceSheet" class="w-full max-w-[790px] mx-auto bg-white text-slate-900 p-2 sm:p-4 text-[9.5px] sm:text-[10.5px] font-sans leading-tight box-border">
+          <div class="text-center font-bold text-xs sm:text-sm tracking-wide mb-1">Tax Invoice</div>
+          <div class="border-2 border-slate-800">
+            <!-- Top Seller + Tally Metadata Grid -->
+            <div class="grid grid-cols-12 border-b border-slate-800">
+              <div class="col-span-6 border-r border-slate-800 flex flex-col">
+                <!-- Seller Box -->
+                <div class="p-2 border-b border-slate-800 flex items-start gap-2">
+                  ${logoSrc ? `<img src="${logoSrc}" alt="Logo" class="h-12 w-12 object-contain shrink-0 border border-slate-300 bg-white p-0.5" />` : ""}
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-[11px] sm:text-[13px] uppercase text-slate-950">${esc(compName)}</div>
+                    <div class="text-[8.5px] sm:text-[9.5px] text-slate-800">Kingaon Raja, Tal. Sinkhed Raja, Dist. Buldhana, Maharashtra - 443203</div>
+                    <div class="text-[8.5px] sm:text-[9.5px] text-slate-800">Ph: 9921293381, 8788690105</div>
+                    <div class="text-[8.5px] sm:text-[9.5px] text-slate-800">GSTIN/UIN: <strong>${esc(meta.gstin || "-")}</strong></div>
+                    <div class="text-[8.5px] sm:text-[9.5px] text-slate-800">State Name: Maharashtra, Code: 27</div>
+                    <div class="text-[8.5px] sm:text-[9.5px] text-slate-800">E-Mail: kamakshaseeds@gmail.com</div>
+                  </div>
+                </div>
+                <!-- Consignee (Ship to) -->
+                <div class="p-2 border-b border-slate-800">
+                  <div class="text-[8.5px] text-slate-600">Consignee (Ship to)</div>
+                  <div class="font-bold text-[10px] sm:text-[11px] uppercase">${esc(r.buyerName || "-")}</div>
+                  <div>${esc(r.buyerAddr || "-")}</div>
+                  ${r.buyerPh ? `<div>Ph: ${esc(r.buyerPh)}</div>` : ""}
+                  <div>GSTIN/UIN: <strong>${esc(r.buyerGst || "-")}</strong></div>
+                  <div>Place of Supply: ${esc(r.place || "Maharashtra")}</div>
+                </div>
+                <!-- Buyer (Bill to) -->
+                <div class="p-2">
+                  <div class="text-[8.5px] text-slate-600">Buyer (Bill to)</div>
+                  <div class="font-bold text-[10px] sm:text-[11px] uppercase">${esc(r.buyerName || "-")}</div>
+                  <div>${esc(r.buyerAddr || "-")}</div>
+                  ${r.buyerPh ? `<div>Ph: ${esc(r.buyerPh)}</div>` : ""}
+                  <div>GSTIN/UIN: <strong>${esc(r.buyerGst || "-")}</strong></div>
+                </div>
               </div>
-              <p><strong>Invoice Date :</strong> ${esc(r.invDate)}</p>
-              <p><strong>Vehicle No. :</strong> ${esc(r.vehicle)}</p>
-              <p><strong>Place of Supply :</strong> ${esc(r.place)}</p>
-            </div>
-          </div>
-          <table class="w-full table-fixed border-collapse mt-2 text-[8.5px] sm:text-[11px]">
-            <thead>
-              <tr class="bg-slate-100">
-                <th class="border border-slate-400 px-1 py-1 w-[6%]">Sr.</th>
-                <th class="border border-slate-400 px-1 py-1 text-left w-[20%]">Particulars</th>
-                <th class="border border-slate-400 px-1 py-1 w-[9%]">HSN</th>
-                <th class="border border-slate-400 px-1 py-1 w-[12%]">Exp. Dt.</th>
-                <th class="border border-slate-400 px-1 py-1 w-[13%]">Lot / Batch</th>
-                <th class="border border-slate-400 px-1 py-1 w-[10%]">Packing</th>
-                <th class="border border-slate-400 px-1 py-1 text-right w-[8%]">Qty.</th>
-                <th class="border border-slate-400 px-1 py-1 text-right w-[9%]">Rate</th>
-                <th class="border border-slate-400 px-1 py-1 text-right w-[13%]">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml}
-              <tr class="bg-slate-50 font-bold">
-                <td colspan="6" class="border border-slate-400 px-1.5 py-1 text-right">Total Qty</td>
-                <td class="border border-slate-400 px-1 py-1 text-right">${fmtNum(totalQty)}</td>
-                <td class="border border-slate-400 px-1 py-1"></td>
-                <td class="border border-slate-400 px-1 py-1 text-right">${sub.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="grid grid-cols-3 border-x border-b border-slate-500 text-[9px] sm:text-[11px]">
-            <div class="col-span-2 p-2 border-r border-slate-500 flex flex-col justify-between min-w-0 break-words">
-              <p><strong>Rs. In word :</strong> ${numberToIndianWords(gTotal)}</p>
-              <div class="mt-3 pt-1.5 border-t border-slate-300 text-[8.5px] sm:text-[10px] text-slate-600">
-                <p><strong>Our Bank Details :</strong> A/c. No. : __________ | Bank : __________</p>
+
+              <!-- Right Tally Metadata Grid -->
+              <div class="col-span-6 grid grid-cols-2 text-[9px] sm:text-[10px]">
+                <div class="p-1.5 border-r border-b border-slate-800"><div class="text-[8px] text-slate-600">Invoice No.</div><div class="font-bold">${esc(r.invNo || "-")}</div></div>
+                <div class="p-1.5 border-b border-slate-800"><div class="text-[8px] text-slate-600">Dated</div><div class="font-bold">${esc(r.invDate || "-")}</div></div>
+                <div class="p-1.5 border-r border-b border-slate-800"><div class="text-[8px] text-slate-600">Delivery Note</div><div class="font-semibold">${esc(r.deliveryNote || "")}</div></div>
+                <div class="p-1.5 border-b border-slate-800"><div class="text-[8px] text-slate-600">Mode/Terms of Payment</div><div class="font-semibold">${esc(r.paymentTerms || "")}</div></div>
+                <div class="p-1.5 border-r border-b border-slate-800"><div class="text-[8px] text-slate-600">Reference No. &amp; Date</div><div class="font-semibold">${esc(r.refNo || "")}</div></div>
+                <div class="p-1.5 border-b border-slate-800"><div class="text-[8px] text-slate-600">Other References</div><div class="font-semibold">&nbsp;</div></div>
+                <div class="p-1.5 border-r border-b border-slate-800"><div class="text-[8px] text-slate-600">Buyer's Order No.</div><div class="font-semibold">${esc(r.orderNo || "")}</div></div>
+                <div class="p-1.5 border-b border-slate-800"><div class="text-[8px] text-slate-600">Dated</div><div class="font-semibold">${esc(r.invDate || "")}</div></div>
+                <div class="p-1.5 border-r border-b border-slate-800"><div class="text-[8px] text-slate-600">Dispatch Doc No.</div><div class="font-semibold">${esc(r.invNo || "")}</div></div>
+                <div class="p-1.5 border-b border-slate-800"><div class="text-[8px] text-slate-600">Delivery Note Date</div><div class="font-semibold">&nbsp;</div></div>
+                <div class="p-1.5 border-r border-b border-slate-800"><div class="text-[8px] text-slate-600">Dispatched through</div><div class="font-bold">${esc(r.vehicle || "HAND DELIVERY")}</div></div>
+                <div class="p-1.5 border-b border-slate-800"><div class="text-[8px] text-slate-600">Destination</div><div class="font-bold">${esc(r.place || "-")}</div></div>
+                <div class="p-1.5 col-span-2"><div class="text-[8px] text-slate-600">Terms of Delivery</div><div class="font-semibold">&nbsp;</div></div>
               </div>
             </div>
-            <div class="divide-y divide-slate-400 min-w-0">
-              <div class="flex justify-between px-1.5 py-1"><span><strong>Total</strong></span><span>${sub.toFixed(2)}</span></div>
-              <div class="flex justify-between px-1.5 py-1"><span><strong>Hamali</strong></span><span>${hamali.toFixed(2)}</span></div>
-              <div class="flex justify-between px-1.5 py-1"><span><strong>Packing</strong></span><span>${packing.toFixed(2)}</span></div>
-              <div class="flex justify-between px-1.5 py-1.5 bg-slate-100 font-bold text-[10px] sm:text-xs"><span>G. Total</span><span>₹${gTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+
+            <!-- Items Table -->
+            <table class="w-full border-collapse text-[9px] sm:text-[10px]">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-50">
+                  <th class="border-x border-slate-700 px-1 py-1.5 w-[5%]">Sl No.</th>
+                  <th class="border-x border-slate-700 px-1.5 py-1.5 text-left w-[36%]">Description of Goods</th>
+                  <th class="border-x border-slate-700 px-1 py-1.5 w-[10%]">HSN/SAC</th>
+                  <th class="border-x border-slate-700 px-1 py-1.5 w-[8%]">GST Rate</th>
+                  <th class="border-x border-slate-700 px-1 py-1.5 text-right w-[10%]">Quantity</th>
+                  <th class="border-x border-slate-700 px-1 py-1.5 text-right w-[9%]">Rate</th>
+                  <th class="border-x border-slate-700 px-1 py-1.5 w-[5%]">per</th>
+                  <th class="border-x border-slate-700 px-1 py-1.5 w-[5%]">Disc. %</th>
+                  <th class="border-x border-slate-700 px-1.5 py-1.5 text-right w-[12%]">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                ${fillerRows}
+                ${extraRowsHtml}
+              </tbody>
+              <tfoot>
+                <tr class="border-t-2 border-b border-slate-800 font-bold bg-slate-50">
+                  <td colspan="8" class="border-x border-slate-700 px-2 py-1.5 text-right">Total</td>
+                  <td class="border-x border-slate-700 px-1.5 py-1.5 text-right text-xs font-extrabold">₹ ${gTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <!-- Amount in words -->
+            <div class="flex items-start justify-between px-2 py-1.5 border-b border-slate-800">
+              <div>
+                <div class="text-[8px] text-slate-600">Amount Chargeable (in words)</div>
+                <div class="font-bold text-[10px]">${typeof numberToIndianWords === "function" ? numberToIndianWords(gTotal) : "INR " + gTotal.toLocaleString("en-IN") + " Only"}</div>
+              </div>
+              <div class="text-[8.5px] font-semibold italic">E. &amp; O.E</div>
+            </div>
+
+            <!-- GST Summary Table -->
+            <table class="w-full border-collapse border-b border-slate-800 text-[8.5px] sm:text-[9.5px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-700">
+                  <th class="border-r border-slate-700 px-1.5 py-1 text-left">HSN/SAC</th>
+                  <th class="border-r border-slate-700 px-1.5 py-1 text-right">Taxable Value</th>
+                  <th class="border-r border-slate-700 px-1.5 py-1 text-center">GST Rate</th>
+                  <th class="border-r border-slate-700 px-1.5 py-1 text-right">Tax Amount</th>
+                  <th class="px-1.5 py-1 text-right">Total Tax Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="font-bold">
+                  <td class="border-r border-slate-700 px-1.5 py-1">1209</td>
+                  <td class="border-r border-slate-700 px-1.5 py-1 text-right">${taxable.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  <td class="border-r border-slate-700 px-1.5 py-1 text-center">${gstRate > 0 ? gstRate + "%" : "0%"}</td>
+                  <td class="border-r border-slate-700 px-1.5 py-1 text-right">${taxAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  <td class="px-1.5 py-1 text-right">${taxAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Tax Amount in Words -->
+            <div class="px-2 py-1 border-b border-slate-800 text-[9px]">
+              <span class="text-slate-600">Tax Amount (in words): </span>
+              <strong>${taxAmt > 0 && typeof numberToIndianWords === "function" ? numberToIndianWords(taxAmt) : "NIL"}</strong>
+            </div>
+
+            <!-- Footer Split: PAN + Declaration + Bank Details + Signatures -->
+            <div class="grid grid-cols-12 text-[8.5px] sm:text-[9.5px]">
+              <div class="col-span-6 p-2 border-r border-slate-800 flex flex-col justify-between min-h-[115px]">
+                <div class="space-y-1">
+                  <div>Company's PAN: <strong>${esc(meta.pan || "-")}</strong></div>
+                  <div class="font-bold underline">Declaration</div>
+                  <p class="text-[8px] leading-snug text-slate-700">We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct. Subject to Buldhana Jurisdiction.</p>
+                </div>
+                <div class="pt-6 font-bold">Customer's Seal and Signature</div>
+              </div>
+              <div class="col-span-6 p-2 flex flex-col justify-between min-h-[115px]">
+                <div class="space-y-0.5">
+                  <div class="font-bold underline">Company's Bank Details</div>
+                  <div>A/c Holder's Name: <strong>${esc(meta.accName || compName)}</strong></div>
+                  <div>Bank Name: <strong>${esc(meta.bankName || "-")}</strong></div>
+                  <div>A/c No.: <strong>${esc(meta.accNo || "-")}</strong></div>
+                  <div>Branch &amp; IFS Code: <strong>${esc(meta.ifsc || "-")}</strong></div>
+                </div>
+                <div class="pt-4 text-right">
+                  <div class="font-bold">for ${esc(compName)}</div>
+                  <div class="pt-5 font-semibold">Authorised Signatory</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="flex justify-between items-end pt-8 sm:pt-10 px-1 sm:px-2 text-[9px] sm:text-[11px] font-semibold">
-            <span>Customer's Signature</span>
-            <span>For <strong>Kamaksha Agro Services</strong></span>
-          </div>
+          <div class="text-center text-[8.5px] text-slate-600 mt-1">This is a Computer Generated Invoice</div>
         </div>
       `;
-      window._lastPrintInvNo = r.invNo || "invoice";
+      window._lastPrintInvNo = r.invNo || "Invoice";
       document.getElementById("printInvoiceModal").classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
-      setTimeout(() => { triggerDirectPrint(); }, 200);
     }
-
     function triggerDirectPrint() {
       const content = document.getElementById("printInvoiceArea").innerHTML;
       try {
@@ -9708,7 +9805,7 @@ function dailyRefreshAllCompanyExcel() {
         STORAGE_KEY, OFFICE_KEY, NURSERY_KEY, DISPATCH_KEY,
         ITEM_STOCK_KEY, ITEM_DISPATCH_KEY, COLLECTION_KEY,
         VAR_RATE_KEY, SEED_DISP_KEY, ADV_KEY, TV_KEY,
-        SDL_KEY, EXP_KEY, PAY_KEY, VISITS_KEY, ATTEND_KEY, ROUTE_LOG_KEY, CHAT_KEY, STAFF_ACCESS_KEY, "kamaksha_other_work_v1", "kamaksha_deleted_ids_v1", "kamaksha_completed_records_v1", "kamaksha_germination_v1"
+        SDL_KEY, EXP_KEY, PAY_KEY, VISITS_KEY, ATTEND_KEY, ROUTE_LOG_KEY, CHAT_KEY, STAFF_ACCESS_KEY, "kamaksha_other_work_v1", "kamaksha_deleted_ids_v1", "kamaksha_completed_records_v1", "kamaksha_germination_v1", "kamaksha_invoice_meta_v1"
       ];
       const store = {};
       companiesList.forEach(co => {
@@ -16471,7 +16568,8 @@ function dailyRefreshAllCompanyExcel() {
           });
           if (!stillThere) {
             window.markKamakshaDeleted(foundId);
-            if (typeof showAppToast === "function") showAppToast("🗑️ कायमचे डिलीट केले — सर्व स्टाफ फोनवरून ३० सेकंदात हटवले जाईल!");
+            if (typeof showAppToast === "function") if (typeof window.fbPushDebounced === "function") window.fbPushDebounced();
+            showAppToast("🗑️ कायमचे डिलीट केले — Firebase वरून सर्व फोनवर लगेच हटवले जाईल!");
           }
         }, 450);
       });
@@ -17332,7 +17430,7 @@ function dailyRefreshAllCompanyExcel() {
     <div class="bg-white rounded-2xl shadow-2xl border border-amber-300 w-full max-w-lg overflow-hidden">
       <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-amber-300">🔥 Firebase Firestore Live Sync <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-black">v64</span></h3>
+          <h3 class="text-sm font-extrabold text-amber-300">🔥 Firebase Firestore Live Sync <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-black">v70</span></h3>
           <p class="text-[10px] text-teal-100">तुमचा firebaseConfig एकदाच पेस्ट करा — सर्व फोनवर instant sync सुरू होईल</p>
         </div>
         <button type="button" id="closeFirebaseSetupBtn" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
@@ -17724,13 +17822,42 @@ function dailyRefreshAllCompanyExcel() {
 
       function applyStoreSafe(parsed) {
         if (!parsed || !parsed.store || typeof parsed.store !== "object") return;
+        const DEL_K = "kamaksha_deleted_ids_v1";
+        // Union local + remote tombstones so deleted entries NEVER resurrect!
+        const tombSet = new Set();
+        try {
+          const locDel = JSON.parse(localStorage.getItem(DEL_K) || "[]");
+          if (Array.isArray(locDel)) locDel.forEach(x => x && tombSet.add(String(x)));
+        } catch(e) {}
+        try {
+          const remRaw = parsed.store[DEL_K];
+          const remDel = typeof remRaw === "string" ? JSON.parse(remRaw) : remRaw;
+          if (Array.isArray(remDel)) remDel.forEach(x => x && tombSet.add(String(x)));
+        } catch(e) {}
+        localStorage.setItem(DEL_K, JSON.stringify(Array.from(tombSet)));
+
         Object.keys(parsed.store).forEach(k => {
+          if (k === DEL_K) return;
           try {
-            const v = parsed.store[k];
-            localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+            let v = parsed.store[k];
+            let arr = null;
+            if (Array.isArray(v)) arr = v;
+            else if (typeof v === "string" && v.trim().startsWith("[")) {
+              try { const p = JSON.parse(v); if (Array.isArray(p)) arr = p; } catch(e) {}
+            }
+            if (arr && tombSet.size > 0) {
+              arr = arr.filter(item => {
+                if (!item || typeof item !== "object") return true;
+                const id = item.id != null ? String(item.id) : "";
+                return !id || !tombSet.has(id);
+              });
+              localStorage.setItem(k, JSON.stringify(arr));
+            } else {
+              localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+            }
           } catch(e) {}
         });
-        if (typeof renderGerm === "function") renderGerm();
+        try { if (typeof renderGerm === "function") renderGerm(); } catch(e) {}
       }
 
       async function pullChunkedFromFirestore() {
@@ -17817,7 +17944,7 @@ function dailyRefreshAllCompanyExcel() {
             totalChunks,
             totalBytes: jsonStr.length,
             syncId,
-            version: "v64",
+            version: "v70",
             updatedAt: new Date().toISOString()
           });
 
@@ -17855,8 +17982,20 @@ function dailyRefreshAllCompanyExcel() {
       window.fbPushDebounced = function() {
         if (!fbDb) return;
         clearTimeout(fbTimer);
-        fbTimer = setTimeout(fbPushNow, 2500);
+        fbTimer = setTimeout(fbPushNow, 1800);
       };
+
+      // v68: Wrap scheduleCloudAutoSync so EVERY save/edit/delete across ALL modules auto-pushes to Firebase!
+      if (!window.__fbWrappedCloudSync) {
+        window.__fbWrappedCloudSync = true;
+        const _origCloudSched = window.scheduleCloudAutoSync;
+        window.scheduleCloudAutoSync = function() {
+          try { if (typeof window.fbPushDebounced === "function") window.fbPushDebounced(); } catch(e) {}
+          if (typeof _origCloudSched === "function") {
+            try { return _origCloudSched.apply(this, arguments); } catch(e) {}
+          }
+        };
+      }
 
       openFbBtn?.addEventListener("click", () => {
         if (fbArea) {
@@ -17901,13 +18040,16 @@ function dailyRefreshAllCompanyExcel() {
       }
       function loadVisitsSafe() {
         try {
-          if (typeof ownerVisits !== "undefined" && Array.isArray(ownerVisits)) return ownerVisits;
-          if (typeof loadVisits === "function") return loadVisits() || [];
-          const key = (typeof VISITS_KEY !== "undefined") ? VISITS_KEY : "kamaksha_visits_v1";
-          const raw = localStorage.getItem(key);
+          if (typeof fieldVisits !== "undefined" && Array.isArray(fieldVisits) && fieldVisits.length > 0) {
+            return fieldVisits;
+          }
+          const k = (typeof VISITS_KEY !== "undefined") ? VISITS_KEY : "kamaksha_field_visits_v1";
+          const sk = (typeof scopedKey === "function") ? scopedKey(k) : k;
+          const raw = localStorage.getItem(sk) || localStorage.getItem(k);
           const arr = JSON.parse(raw || "[]");
-          return Array.isArray(arr) ? arr : [];
-        } catch(e) { return []; }
+          if (Array.isArray(arr)) return arr;
+        } catch(e) {}
+        return (typeof fieldVisits !== "undefined" && Array.isArray(fieldVisits)) ? fieldVisits : [];
       }
 
       window.getGrowerVisitHistory = function(r) {
@@ -18003,31 +18145,182 @@ function dailyRefreshAllCompanyExcel() {
         panel.classList.remove("hidden");
         if (badge) badge.textContent = hist.length + " Visit(s)";
 
+        window._currentVisitHistArr = hist;
+        window._currentVisitHistGrower = r;
+
         listEl.innerHTML = hist.map((v, idx) => {
           const vNo = idx + 1;
           const isFvCard = !!(v.isFirstVisit || v.type === "first_visit" || vNo === 1);
           const photos = Array.isArray(v.photos) ? v.photos.filter(Boolean) : (v.photo ? [v.photo] : []);
-          const gpsStr = (v.plotGps && v.plotGps.lat && v.plotGps.lng)
-            ? `GPS: ${Number(v.plotGps.lat).toFixed(5)}, ${Number(v.plotGps.lng).toFixed(5)}`
-            : "";
-          const photoHtml = photos.length
-            ? `<div class="flex flex-wrap gap-1.5 mt-1.5">` + photos.map((src, pi) => {
-                const cap = `${r.f4 || "Grower"}_${ordinal(vNo)}_Visit_Photo${pi+1}`;
-                return `<img src="${src}" alt="Visit Photo" class="w-16 h-16 object-cover rounded-lg border border-slate-300 cursor-pointer hover:opacity-80" onclick="if(window.openPhotoZoom) window.openPhotoZoom(this.src, '${escV(cap)}')" />`;
-              }).join("") + `</div>`
-            : "";
-          return `<div class="rounded-xl bg-white border ${isFvCard ? "border-amber-300" : "border-slate-200"} p-2.5 space-y-1 shadow-xs">
+          const shortNote = String(v.note || "No remark").slice(0, 90) + (String(v.note || "").length > 90 ? "..." : "");
+          return `<button type="button" onclick="window.openVisitDetailPopup(${idx})" class="w-full text-left rounded-xl bg-white hover:bg-teal-50 border ${isFvCard ? "border-amber-300" : "border-slate-200"} p-2.5 space-y-1 shadow-xs transition cursor-pointer">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isFvCard ? "bg-amber-100 text-amber-950 border border-amber-300" : "bg-teal-100 text-teal-950 border border-teal-200"}">${isFvCard ? "⭐ " : ""}${ordinal(vNo)} Visit${vNo === 1 && isFvCard ? " (First Visit)" : ""}</span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-bold">🔒 Locked (Read-Only)</span>
+              <span class="flex items-center gap-1">
+                ${photos.length ? `<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[9px] font-bold">📷 ${photos.length}</span>` : ""}
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-bold">🔒 View Only →</span>
+              </span>
             </div>
             <div class="text-[10px] text-slate-600 font-semibold">${escV(v.dt || "-")} • By: ${escV(v.by || "Staff")}</div>
-            ${gpsStr ? `<div class="text-[10px] text-sky-800 font-mono">${escV(gpsStr)}</div>` : ""}
-            <div class="text-[11px] text-slate-900 whitespace-pre-wrap leading-snug">${escV(v.note || "No remark")}</div>
-            ${photoHtml}
-          </div>`;
+            <div class="text-[11px] text-slate-800 truncate">${escV(shortNote)}</div>
+          </button>`;
         }).join("");
       };
+    })();
+  </script>
+
+
+  <!-- v65: Invoice Bank / GST / PAN Settings Modal -->
+  <div id="invMetaModal" class="hidden fixed inset-0 z-[125] modal-backdrop flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl border border-amber-300 w-full max-w-md overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-amber-300">⚙️ Invoice GST / PAN / Bank तपशील</h3>
+        <button type="button" id="closeInvMetaBtn" class="px-2 py-1 rounded-lg bg-white/15 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs">
+        <div><label class="block font-bold mb-0.5">GSTIN/UIN</label><input id="imGstin" type="text" placeholder="e.g. 27XXXXX0000X1Z5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-bold mb-0.5">Company PAN</label><input id="imPan" type="text" placeholder="e.g. XXXXX0000X" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-bold mb-0.5">Default GST % (Seeds साठी 0)</label><input id="imGst" type="number" step="0.1" min="0" max="28" placeholder="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-bold mb-0.5">A/c Holder's Name</label><input id="imAccName" type="text" placeholder="Kamaksha Agro Services" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-bold mb-0.5">Bank Name</label><input id="imBankName" type="text" placeholder="उदा. State Bank of India" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-bold mb-0.5">Bank A/c No.</label><input id="imAccNo" type="text" placeholder="Account Number" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-bold mb-0.5">Branch &amp; IFS Code</label><input id="imIfsc" type="text" placeholder="Branch & IFSC" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300" /></div>
+        <button type="button" id="saveInvMetaBtn" class="w-full py-2 rounded-xl bg-[#0f524a] text-amber-300 font-extrabold mt-2">Save Invoice Details</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      const KEY = "kamaksha_invoice_meta_v1";
+      window.getInvoiceMeta = function() {
+        try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { return {}; }
+      };
+      const modal = document.getElementById("invMetaModal");
+      document.getElementById("openInvMetaBtn")?.addEventListener("click", () => {
+        const m = window.getInvoiceMeta();
+        document.getElementById("imGstin").value = m.gstin || "";
+        document.getElementById("imPan").value = m.pan || "";
+        document.getElementById("imGst").value = m.defaultGst || "0";
+        document.getElementById("imAccName").value = m.accName || "";
+        document.getElementById("imBankName").value = m.bankName || "";
+        document.getElementById("imAccNo").value = m.accNo || "";
+        document.getElementById("imIfsc").value = m.ifsc || "";
+        modal?.classList.remove("hidden");
+      });
+      document.getElementById("closeInvMetaBtn")?.addEventListener("click", () => modal?.classList.add("hidden"));
+      modal?.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      document.getElementById("saveInvMetaBtn")?.addEventListener("click", () => {
+        const obj = {
+          gstin: document.getElementById("imGstin").value.trim(),
+          pan: document.getElementById("imPan").value.trim(),
+          defaultGst: document.getElementById("imGst").value.trim() || "0",
+          accName: document.getElementById("imAccName").value.trim(),
+          bankName: document.getElementById("imBankName").value.trim(),
+          accNo: document.getElementById("imAccNo").value.trim(),
+          ifsc: document.getElementById("imIfsc").value.trim()
+        };
+        localStorage.setItem(KEY, JSON.stringify(obj));
+        if (typeof scheduleCloudAutoSync === "function") scheduleCloudAutoSync();
+        if (typeof window.fbPushDebounced === "function") window.fbPushDebounced();
+        modal?.classList.add("hidden");
+        if (typeof showAppToast === "function") showAppToast("✅ Invoice GST / Bank तपशील सेव्ह झाले!");
+      });
+    })();
+  </script>
+
+
+  <!-- v67: Full-Screen Read-Only Previous Visit Detail Popup (Tap any Visit #1, #2, #3...) -->
+  <div id="visitDetailModal" class="hidden fixed inset-0 z-[130] modal-backdrop flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-teal-300 w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 id="vdTitle" class="text-sm font-extrabold text-amber-300 truncate">Visit Details</h3>
+          <p class="text-[10px] text-teal-100">🔒 Locked — Read-Only (एडिट करता येणार नाही)</p>
+        </div>
+        <button type="button" id="closeVisitDetailBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
+      </div>
+      <div id="vdBody" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      function ord(n) { return n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : (n + "th"); }
+      function eH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+      const vdModal = document.getElementById("visitDetailModal");
+      document.getElementById("closeVisitDetailBtn")?.addEventListener("click", () => vdModal?.classList.add("hidden"));
+      vdModal?.addEventListener("click", (e) => { if (e.target === vdModal) vdModal.classList.add("hidden"); });
+
+      window.openVisitDetailPopup = function(idx) {
+        const arr = window._currentVisitHistArr || [];
+        const r = window._currentVisitHistGrower || {};
+        const v = arr[idx];
+        if (!v) return;
+        const vNo = idx + 1;
+        const isFv = !!(v.isFirstVisit || v.type === "first_visit" || vNo === 1);
+        const photos = Array.isArray(v.photos) ? v.photos.filter(Boolean) : (v.photo ? [v.photo] : []);
+        const gpsOk = v.plotGps && v.plotGps.lat && v.plotGps.lng;
+
+        document.getElementById("vdTitle").textContent = `${isFv ? "⭐ " : ""}${ord(vNo)} Visit${vNo === 1 && isFv ? " (First Visit)" : ""} — ${r.f4 || v.grower || "Grower"}`;
+        document.getElementById("vdBody").innerHTML = `
+          <div class="grid grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div><div class="text-[10px] text-slate-500 font-bold">Grower</div><div class="font-bold text-slate-900">${eH(r.f4 || v.grower || "-")}</div></div>
+            <div><div class="text-[10px] text-slate-500 font-bold">Village</div><div class="font-bold text-slate-900">${eH(r.f5 || v.village || "-")}</div></div>
+            <div><div class="text-[10px] text-slate-500 font-bold">Date / Time</div><div class="font-semibold text-slate-900">${eH(v.dt || "-")}</div></div>
+            <div><div class="text-[10px] text-slate-500 font-bold">Visited By</div><div class="font-semibold text-slate-900">${eH(v.by || "Staff")}</div></div>
+          </div>
+          ${gpsOk ? `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] text-sky-950">GPS: ${Number(v.plotGps.lat).toFixed(5)}, ${Number(v.plotGps.lng).toFixed(5)}</span>
+            <a href="https://www.google.com/maps?q=${v.plotGps.lat},${v.plotGps.lng}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-sky-700 text-white text-[10px] font-bold">Maps ↗</a>
+          </div>` : ""}
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+            <div class="text-[10px] font-extrabold text-amber-900 uppercase">Remarks / Visit Data</div>
+            <div class="text-xs text-slate-900 whitespace-pre-wrap leading-relaxed">${eH(v.note || "No remarks saved.")}</div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-extrabold text-slate-700 uppercase">Photos (${photos.length})</div>
+            ${photos.length
+              ? `<div class="grid grid-cols-2 gap-2">` + photos.map((src, pi) => {
+                  const cap = `${r.f4 || "Grower"}_${ord(vNo)}_Visit_Photo${pi+1}`;
+                  return `<img src="${src}" alt="Visit Photo" class="w-full h-36 object-cover rounded-xl border border-slate-300 cursor-pointer hover:opacity-90" onclick="if(window.openPhotoZoom) window.openPhotoZoom(this.src, '${eH(cap)}')" />`;
+                }).join("") + `</div>`
+              : `<div class="text-[11px] text-slate-400 italic p-3 bg-slate-50 rounded-xl border border-slate-200 text-center">या व्हिजिटमध्ये फोटो नाहीत.</div>`
+            }
+          </div>
+        `;
+        vdModal?.classList.remove("hidden");
+      };
+    })();
+  </script>
+
+
+  <script>
+    // ========== v69: DIRECT NATIVE MOBILE CAMERA APP FOR VISIT PHOTOS ==========
+    (function(){
+      const camBtn = document.getElementById("visitOpenCamBtn");
+      const camInput = document.getElementById("visitPhotoFileInput");
+      const galInput = document.getElementById("visitGalleryFileInput");
+      if (camBtn && camInput) {
+        // Intercept click BEFORE the old WebRTC video handler so phone opens real native Camera app!
+        camBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          try { if (typeof stopVisitCam === "function") stopVisitCam(); } catch(err) {}
+          camInput.value = "";
+          camInput.click();
+        }, true);
+      }
+      if (galInput && camInput) {
+        galInput.addEventListener("change", () => {
+          if (!galInput.files || !galInput.files.length) return;
+          try {
+            const dt = new DataTransfer();
+            Array.from(galInput.files).forEach(f => dt.items.add(f));
+            camInput.files = dt.files;
+            camInput.dispatchEvent(new Event("change", { bubbles: true }));
+          } catch(err) {}
+          galInput.value = "";
+        });
+      }
     })();
   </script>
 
