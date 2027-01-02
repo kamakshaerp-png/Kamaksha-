@@ -3524,6 +3524,17 @@
           <p class="text-sm font-bold text-emerald-950" id="visitGrowerLabel">-</p>
           <p class="text-[11px] text-emerald-800" id="visitMetaLabel">-</p>
         </div>
+        <!-- v64: NUMBERED READ-ONLY PREVIOUS VISITS HISTORY (NO EDIT / NO DELETE) -->
+        <div id="visitHistoryPanel" class="hidden rounded-xl border border-slate-300 bg-slate-50 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-extrabold text-slate-900">📋 आधीच्या व्हिजिट्स (Read-Only / लॉक)</h4>
+            <span id="visitHistoryCountBadge" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-bold">0</span>
+          </div>
+          <div id="visitHistoryList" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+        <div id="visitNextNumberBanner" class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-extrabold text-sky-900">
+          ➕ नवी एन्ट्री: 1st Visit
+        </div>
         <div class="rounded-xl border border-amber-300 bg-amber-50/60 p-2.5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -10087,6 +10098,7 @@ function dailyRefreshAllCompanyExcel() {
       if (vqBtn) vqBtn.classList.toggle("hidden", vLocked);
       if (vmBtn) vmBtn.textContent = vLocked ? "🔒 मॅप पहा" : "🛰️ मॅप";
       if (typeof refreshVisitPlotMapStatus === "function") refreshVisitPlotMapStatus(r);
+      if (typeof window.renderGrowerVisitHistory === "function") window.renderGrowerVisitHistory(r);
       document.getElementById("visitModal").classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
     }
@@ -10300,8 +10312,13 @@ function dailyRefreshAllCompanyExcel() {
       }
       const fvSummaryText = fvObj ? formatFirstVisitText(fvObj) : "";
       const fullNote = [fvSummaryText, note].filter(Boolean).join("\n");
+      const _existingVis = (typeof window.getGrowerVisitHistory === "function") ? window.getGrowerVisitHistory(r) : [];
+      const _nextVisNo = _existingVis.length + 1;
       addOwnerNotification({
         id: "VIS-" + Date.now(),
+        growerId: r.id,
+        visitNo: _nextVisNo,
+        locked: true,
         type: isFv ? "first_visit" : "visit",
         read: false,
         dt,
@@ -17315,7 +17332,7 @@ function dailyRefreshAllCompanyExcel() {
     <div class="bg-white rounded-2xl shadow-2xl border border-amber-300 w-full max-w-lg overflow-hidden">
       <div class="px-4 py-3 bg-[#0f524a] text-white flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-amber-300">🔥 Firebase Firestore Live Sync <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-black">v63</span></h3>
+          <h3 class="text-sm font-extrabold text-amber-300">🔥 Firebase Firestore Live Sync <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-black">v64</span></h3>
           <p class="text-[10px] text-teal-100">तुमचा firebaseConfig एकदाच पेस्ट करा — सर्व फोनवर instant sync सुरू होईल</p>
         </div>
         <button type="button" id="closeFirebaseSetupBtn" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
@@ -17800,7 +17817,7 @@ function dailyRefreshAllCompanyExcel() {
             totalChunks,
             totalBytes: jsonStr.length,
             syncId,
-            version: "v63",
+            version: "v64",
             updatedAt: new Date().toISOString()
           });
 
@@ -17866,6 +17883,151 @@ function dailyRefreshAllCompanyExcel() {
         localStorage.setItem(FB_CFG_KEY, JSON.stringify(savedCfg));
         initFirebaseLive(savedCfg);
       } catch(e) {}
+    })();
+  </script>
+
+
+  <script>
+    // ========== v64: LOCKED NUMBERED VISIT HISTORY (1st, 2nd, 3rd... READ-ONLY) ==========
+    (function(){
+      function ordinal(n) {
+        if (n === 1) return "1st";
+        if (n === 2) return "2nd";
+        if (n === 3) return "3rd";
+        return n + "th";
+      }
+      function escV(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      }
+      function loadVisitsSafe() {
+        try {
+          if (typeof ownerVisits !== "undefined" && Array.isArray(ownerVisits)) return ownerVisits;
+          if (typeof loadVisits === "function") return loadVisits() || [];
+          const key = (typeof VISITS_KEY !== "undefined") ? VISITS_KEY : "kamaksha_visits_v1";
+          const raw = localStorage.getItem(key);
+          const arr = JSON.parse(raw || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch(e) { return []; }
+      }
+
+      window.getGrowerVisitHistory = function(r) {
+        if (!r) return [];
+        const all = loadVisitsSafe();
+        const gName = String(r.f4 || "").trim().toLowerCase();
+        const gVil = String(r.f5 || "").trim().toLowerCase();
+        const gCode = String(r.f7 || "").trim().toLowerCase();
+        const matched = all.filter(v => {
+          if (!v || (v.type && v.type !== "visit" && v.type !== "first_visit")) return false;
+          if (v.growerId && String(v.growerId) === String(r.id)) return true;
+          if (gCode && v.proCode && String(v.proCode).trim().toLowerCase() === gCode) return true;
+          const vn = String(v.grower || "").trim().toLowerCase();
+          const vv = String(v.village || "").trim().toLowerCase();
+          if (gName && vn === gName && (!gVil || !vv || vv === gVil)) return true;
+          return false;
+        });
+
+        // Sort oldest -> newest so 1st Visit is always first
+        matched.sort((a, b) => {
+          const ta = parseInt(String(a.id || "").replace(/\D/g, ""), 10) || 0;
+          const tb = parseInt(String(b.id || "").replace(/\D/g, ""), 10) || 0;
+          return ta - tb;
+        });
+
+        // If r.firstVisit is completed standalone and not yet in matched, prepend it as Visit #1
+        const hasFvInList = matched.some(v => v.isFirstVisit || v.type === "first_visit");
+        if (r.firstVisit && r.firstVisit.completed && !hasFvInList) {
+          const fv = r.firstVisit;
+          const fvPhotos = [];
+          if (fv.maleTrayPhoto) fvPhotos.push(fv.maleTrayPhoto);
+          if (fv.femaleTrayPhoto) fvPhotos.push(fv.femaleTrayPhoto);
+          if (fv.aadhaarPhoto) fvPhotos.push(fv.aadhaarPhoto);
+          if (fv.photo) fvPhotos.push(fv.photo);
+          matched.unshift({
+            id: "FV-STANDALONE",
+            type: "first_visit",
+            isFirstVisit: true,
+            locked: true,
+            dt: fv.dt || r.fDate || "-",
+            by: fv.by || "Staff",
+            grower: r.f4 || fv.farmerName || "",
+            village: r.f5 || fv.village || "",
+            note: (typeof formatFirstVisitText === "function" ? formatFirstVisitText(fv) : "First Visit Completed"),
+            plotGps: r.plotGps || null,
+            photos: fvPhotos
+          });
+        }
+        return matched;
+      };
+
+      function lockFirstVisitInputs(isLocked) {
+        const box = document.getElementById("fvDetailsBox");
+        const cb = document.getElementById("fvIsFirstVisit");
+        if (cb) cb.disabled = !!isLocked;
+        if (box) {
+          box.querySelectorAll("input, select, textarea").forEach(el => {
+            el.disabled = !!isLocked;
+            if (isLocked) el.classList.add("bg-slate-100", "cursor-not-allowed");
+            else el.classList.remove("bg-slate-100", "cursor-not-allowed");
+          });
+        }
+        const badge = document.getElementById("fvDoneBadge");
+        if (badge && isLocked) {
+          badge.classList.remove("hidden");
+          badge.textContent = "🔒 First Visit Locked (एडिट बंद)";
+        }
+      }
+
+      window.renderGrowerVisitHistory = function(r) {
+        const panel = document.getElementById("visitHistoryPanel");
+        const listEl = document.getElementById("visitHistoryList");
+        const badge = document.getElementById("visitHistoryCountBadge");
+        const nextBan = document.getElementById("visitNextNumberBanner");
+        if (!panel || !listEl) return;
+
+        const hist = window.getGrowerVisitHistory(r);
+        const fvDone = !!(r.firstVisit && r.firstVisit.completed);
+        lockFirstVisitInputs(fvDone);
+
+        const nextNo = hist.length + 1;
+        if (nextBan) {
+          nextBan.textContent = `➕ नवी एन्ट्री: ${ordinal(nextNo)} Visit` + (nextNo === 1 ? " (First Visit)" : "");
+        }
+
+        if (!hist.length) {
+          panel.classList.add("hidden");
+          listEl.innerHTML = "";
+          if (badge) badge.textContent = "0";
+          return;
+        }
+
+        panel.classList.remove("hidden");
+        if (badge) badge.textContent = hist.length + " Visit(s)";
+
+        listEl.innerHTML = hist.map((v, idx) => {
+          const vNo = idx + 1;
+          const isFvCard = !!(v.isFirstVisit || v.type === "first_visit" || vNo === 1);
+          const photos = Array.isArray(v.photos) ? v.photos.filter(Boolean) : (v.photo ? [v.photo] : []);
+          const gpsStr = (v.plotGps && v.plotGps.lat && v.plotGps.lng)
+            ? `GPS: ${Number(v.plotGps.lat).toFixed(5)}, ${Number(v.plotGps.lng).toFixed(5)}`
+            : "";
+          const photoHtml = photos.length
+            ? `<div class="flex flex-wrap gap-1.5 mt-1.5">` + photos.map((src, pi) => {
+                const cap = `${r.f4 || "Grower"}_${ordinal(vNo)}_Visit_Photo${pi+1}`;
+                return `<img src="${src}" alt="Visit Photo" class="w-16 h-16 object-cover rounded-lg border border-slate-300 cursor-pointer hover:opacity-80" onclick="if(window.openPhotoZoom) window.openPhotoZoom(this.src, '${escV(cap)}')" />`;
+              }).join("") + `</div>`
+            : "";
+          return `<div class="rounded-xl bg-white border ${isFvCard ? "border-amber-300" : "border-slate-200"} p-2.5 space-y-1 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isFvCard ? "bg-amber-100 text-amber-950 border border-amber-300" : "bg-teal-100 text-teal-950 border border-teal-200"}">${isFvCard ? "⭐ " : ""}${ordinal(vNo)} Visit${vNo === 1 && isFvCard ? " (First Visit)" : ""}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-bold">🔒 Locked (Read-Only)</span>
+            </div>
+            <div class="text-[10px] text-slate-600 font-semibold">${escV(v.dt || "-")} • By: ${escV(v.by || "Staff")}</div>
+            ${gpsStr ? `<div class="text-[10px] text-sky-800 font-mono">${escV(gpsStr)}</div>` : ""}
+            <div class="text-[11px] text-slate-900 whitespace-pre-wrap leading-snug">${escV(v.note || "No remark")}</div>
+            ${photoHtml}
+          </div>`;
+        }).join("");
+      };
     })();
   </script>
 

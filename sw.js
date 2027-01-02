@@ -1,4 +1,4 @@
-const CACHE_NAME = "kamaksha-seeds-v63";
+const CACHE_NAME = "kamaksha-seeds-v64";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
